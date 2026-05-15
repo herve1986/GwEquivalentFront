@@ -1,4 +1,4 @@
-import Container from "./Lessons/JSX/Container.Jsx";
+import Container from "./Lessons/JSX/Container.jsx";
 
 function App() {
   return (
