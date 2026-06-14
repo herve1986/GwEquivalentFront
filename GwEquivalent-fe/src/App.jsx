@@ -1,11 +1,11 @@
-import Container from "./Lessons/PremierComposant/Container2";
+import Navbar from "./shared/componemnts/Navbar";
 
 function App() {
   return (
-    <div className="mainContainer">
-      <h1>Welcome to the Application !!!!!</h1>
-      <Container />
-    </div>
+    <>
+      <Navbar />
+    </>
   );
 }
+
 export default App;
