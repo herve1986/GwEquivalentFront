@@ -2,6 +2,7 @@
 // import { useUser } from "@/shared/context/useUser";
 // import { useState } from "react";
 
+
 export default function Navbar() {
     // const { user } = useUser();
     // const token = useRouteLoaderData("root");
@@ -16,7 +17,7 @@ export default function Navbar() {
                         Imperial Archives
                     </p>
                     <h1 id="app-main-title" className="text-3xl md:text-4xl font-serif font-light tracking-tight text-[#e0e0d6]">
-                        Warhammer <span class="text-[#c5a059] italic font-serif">Tactical</span>
+                        Warhammer <span className="text-[#c5a059] italic font-serif">Tactical</span>
                     </h1>
                     <p className="text-xs text-[#a8a892]/80 font-mono">
                     Index de factions 40k &amp; Age of Sigmar avec simulateurs
