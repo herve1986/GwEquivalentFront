@@ -20,8 +20,12 @@ export default function Hero() {
         </div>
 
         <div className="border border-[#2a2a2a]/60 rounded-xl bg-[#111112]/40 divide-y divide-[#2a2a2a]/30 overflow-hidden shadow-2xl">
-            <div className="group relative px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
-                <div
+            <button 
+           // onClick={}
+            type="button"
+            className="group relative flex w-full flex-col justify-between gap-4 px-6 py-5 text-left transition-all duration-300 hover:bg-white/[0.015] md:flex-row md:items-center md:px-8 md:py-6"
+            >
+               <div
                 className="absolute left-0 top-0 w-1.5 h-full opacity-0 group-hover:opacity-100 transition-all duration-300"
                 style={{ backgroundColor: "rgb(56, 189, 248)" }}
                 ></div>
@@ -45,41 +49,41 @@ export default function Hero() {
                 </div>
 
                 <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 border-[#2a2a2a]/40 pt-3 md:pt-0">
-                <div className="flex items-center gap-3">
-                    <span className="text-[9px] font-mono tracking-wider px-2 py-0.5 uppercase rounded border bg-[#38bdf8]/10 text-[#38bdf8] border-[#38bdf8]/20">
-                    Proxies STL 40k
-                    </span>
-                </div>
+                    <div className="flex items-center gap-3">
+                        <span className="text-[9px] font-mono tracking-wider px-2 py-0.5 uppercase rounded border bg-[#38bdf8]/10 text-[#38bdf8] border-[#38bdf8]/20">
+                        Proxies STL 40k
+                        </span>
+                    </div>
 
-                <div
-                    className="flex items-center gap-2 text-xs font-mono transition-transform duration-300 group-hover:translate-x-1"
-                    style={{ color: "rgb(56, 189, 248)" }}
-                >
-                    <span className="text-[9px] tracking-widest uppercase font-sans font-bold hidden sm:inline">
-                    Explorer
-                    </span>
-
-                    <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="lucide lucide-skull w-4 h-4"
-                    aria-hidden="true"
+                    <div
+                        className="flex items-center gap-2 text-xs font-mono transition-transform duration-300 group-hover:translate-x-1"
+                        style={{ color: "rgb(56, 189, 248)" }}
                     >
-                    <path d="m12.5 17-.5-1-.5 1h1z"></path>
-                    <path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"></path>
-                    <circle cx="15" cy="12" r="1"></circle>
-                    <circle cx="9" cy="12" r="1"></circle>
-                    </svg>
+                        <span className="text-[9px] tracking-widest uppercase font-sans font-bold hidden sm:inline">
+                        Explorer
+                        </span>
+
+                        <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="lucide lucide-skull w-4 h-4"
+                        aria-hidden="true"
+                        >
+                        <path d="m12.5 17-.5-1-.5 1h1z"></path>
+                        <path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"></path>
+                        <circle cx="15" cy="12" r="1"></circle>
+                        <circle cx="9" cy="12" r="1"></circle>
+                        </svg>
+                    </div>
                 </div>
-                </div>
-            </div>
+            </button>
 
             <div className="group relative px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
                 <div

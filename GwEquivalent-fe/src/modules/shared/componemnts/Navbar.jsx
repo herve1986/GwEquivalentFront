@@ -17,18 +17,18 @@ export default function Navbar() {
                         Imperial Archives
                     </p>
                     <h1 id="app-main-title" className="text-3xl md:text-4xl font-serif font-light tracking-tight text-[#e0e0d6]">
-                        Warhammer <span className="text-[#c5a059] italic font-serif">Tactical</span>
+                        Warhammer <span className="text-[#c5a059] italic font-serif">Proxy Tactical</span>
                     </h1>
                     <p className="text-xs text-[#a8a892]/80 font-mono">
-                    Index de factions 40k &amp; Age of Sigmar avec simulateurs
+                    Index des plans d'impresion 3D pour Warhammer
                     </p>
                 </div>
-                <div className="flex gap-8 text-sm uppercase tracking-widest font-sans">
-                    <button id="select-40k-tab" className="pb-1 transition-all duration-300 font-sans tracking-widest text-[#666] text-xs uppercase cursor-pointer text-[#c5a059] border-b border-[#c5a059]">
-                        40,000
-                    </button>
-                    <button id="select-aos-tab" className="pb-1 transition-all duration-300 font-sans tracking-widest text-[#666] text-xs uppercase cursor-pointer hover:text-[#a8a892]">
-                        Age of Sigmar
+                <div className="flex items-center gap-4">
+                    <button
+                        type="button"
+                        className="rounded-md border border-[#c5a059]/50 px-5 py-2 text-xs font-sans uppercase tracking-widest text-[#c5a059] transition-all duration-300 hover:border-[#c5a059] hover:bg-[#c5a059]/10 hover:text-[#f5f0df]"
+                    >
+                        Connexion
                     </button>
                 </div>
             </div>
