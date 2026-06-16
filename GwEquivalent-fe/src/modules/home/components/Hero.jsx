@@ -39,9 +39,7 @@ export default function Hero() {
                     </div>
 
                     <p className="text-xs text-[#a8a892] max-w-xl group-hover:text-[#c0c0b8] transition-colors line-clamp-1">
-                    Centralisez et explorez des alternatives de figurines et fichiers
-                    STL d&apos;excellence (Patreon, Cults3D, MyMiniFactory) pour les
-                    escouades de l&apos;Imperium, hordes Xenos ou serviteurs du Chaos.
+                    Centralisez et explorez des alternatives de figurines et fichiers STL
                     </p>
                 </div>
                 </div>
@@ -49,7 +47,7 @@ export default function Hero() {
                 <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 border-[#2a2a2a]/40 pt-3 md:pt-0">
                 <div className="flex items-center gap-3">
                     <span className="text-[9px] font-mono tracking-wider px-2 py-0.5 uppercase rounded border bg-[#38bdf8]/10 text-[#38bdf8] border-[#38bdf8]/20">
-                    Proxies STL Sci-Fi
+                    Proxies STL 40k
                     </span>
                 </div>
 
@@ -80,6 +78,129 @@ export default function Hero() {
                     <circle cx="9" cy="12" r="1"></circle>
                     </svg>
                 </div>
+                </div>
+            </div>
+
+            <div className="group relative px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
+                <div
+                    className="absolute left-0 top-0 w-1.5 h-full opacity-0 group-hover:opacity-100 transition-all duration-300"
+                    style={{ backgroundColor: "rgb(234, 179, 8)" }}
+                ></div>
+
+                <div className="flex items-center gap-4 md:gap-6">
+                    <span className="font-mono text-xs text-[#444] group-hover:text-white/80 transition-colors">
+                    02
+                    </span>
+
+                    <div className="space-y-1">
+                    <div className="flex items-center gap-3">
+                        <h2 className="text-xl md:text-2xl font-serif font-light text-[#e0e0d6] group-hover:text-white transition-colors">
+                        Age of Sigmar
+                        </h2>
+                    </div>
+
+                    <p className="text-xs text-[#a8a892] max-w-xl group-hover:text-[#c0c0b8] transition-colors line-clamp-1">
+                        Centralisez et explorez des alternatives de figurines et fichiers STL
+                    </p>
+                    </div>
+                </div>
+
+                <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 border-[#2a2a2a]/40 pt-3 md:pt-0">
+                    <div className="flex items-center gap-3">
+                    <span className="text-[9px] font-mono tracking-wider px-2 py-0.5 uppercase rounded border bg-[#eab308]/10 text-[#eab308] border-[#eab308]/20">
+                        Proxies STL Aos
+                    </span>
+                    </div>
+
+                    <div
+                    className="flex items-center gap-2 text-xs font-mono transition-transform duration-300 group-hover:translate-x-1"
+                    style={{ color: "rgb(234, 179, 8)" }}
+                    >
+                    <span className="text-[9px] tracking-widest uppercase font-sans font-bold hidden sm:inline">
+                        Explorer
+                    </span>
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="lucide lucide-swords w-4 h-4"
+                        aria-hidden="true"
+                    >
+                        <polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"></polyline>
+                        <line x1="13" x2="19" y1="19" y2="13"></line>
+                        <line x1="16" x2="20" y1="16" y2="20"></line>
+                        <line x1="19" x2="21" y1="21" y2="19"></line>
+                        <polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"></polyline>
+                        <line x1="5" x2="9" y1="14" y2="18"></line>
+                        <line x1="7" x2="4" y1="17" y2="20"></line>
+                        <line x1="3" x2="5" y1="19" y2="21"></line>
+                    </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div className="group relative px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
+                <div
+                    className="absolute left-0 top-0 w-1.5 h-full opacity-0 group-hover:opacity-100 transition-all duration-300"
+                    style={{ backgroundColor: "rgb(244, 63, 94)" }}
+                ></div>
+
+                <div className="flex items-center gap-4 md:gap-6">
+                    <span className="font-mono text-xs text-[#444] group-hover:text-white/80 transition-colors">
+                    03
+                    </span>
+
+                    <div className="space-y-1">
+                    <div className="flex items-center gap-3">
+                        <h2 className="text-xl md:text-2xl font-serif font-light text-[#e0e0d6] group-hover:text-white transition-colors">
+                        The Horus Heresy
+                        </h2>
+                    </div>
+
+                    <p className="text-xs text-[#a8a892] max-w-xl group-hover:text-[#c0c0b8] transition-colors line-clamp-1">
+                        Centralisez et explorez des alternatives de figurines et fichiers STL
+                    </p>
+                    </div>
+                </div>
+
+                <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 border-[#2a2a2a]/40 pt-3 md:pt-0">
+                    <div className="flex items-center gap-3">
+                    <span className="text-[9px] font-mono tracking-wider px-2 py-0.5 uppercase rounded border bg-[#f43f5e]/10 text-[#f43f5e] border-[#f43f5e]/20">
+                        Proxies STL 30K
+                    </span>
+                    </div>
+
+                    <div
+                    className="flex items-center gap-2 text-xs font-mono transition-transform duration-300 group-hover:translate-x-1"
+                    style={{ color: "rgb(244, 63, 94)" }}
+                    >
+                    <span className="text-[9px] tracking-widest uppercase font-sans font-bold hidden sm:inline">
+                        Explorer
+                    </span>
+
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="lucide lucide-flame w-4 h-4"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4"></path>
+                    </svg>
+                    </div>
                 </div>
             </div>
         </div>
