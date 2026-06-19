@@ -26,7 +26,7 @@ export default function Hero() {
 
         <div className="border border-[#2a2a2a]/60 rounded-xl bg-[#111112]/40 divide-y divide-[#2a2a2a]/30 overflow-hidden shadow-2xl">
             <button 
-            onClick={() => navigate("/GameArmy")}
+            onClick={() => navigate("/40k")}
             type="button"
             className="group relative flex w-full flex-col justify-between gap-4 px-6 py-5 text-left transition-all duration-300 hover:bg-white/[0.015] md:flex-row md:items-center md:px-8 md:py-6"
             >
@@ -90,7 +90,10 @@ export default function Hero() {
                 </div>
             </button>
 
-            <div className="group relative px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
+            <button 
+            onClick={() => navigate("/aos")}
+            type="button"
+            className="group relative px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
                 <div
                     className="absolute left-0 top-0 w-1.5 h-full opacity-0 group-hover:opacity-100 transition-all duration-300"
                     style={{ backgroundColor: "rgb(234, 179, 8)" }}
@@ -153,9 +156,12 @@ export default function Hero() {
                     </svg>
                     </div>
                 </div>
-            </div>
+            </button>
 
-            <div className="group relative px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
+            <button 
+            onClick={() => navigate("/horus-heresy")}
+            type="button"
+            className="group relative px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
                 <div
                     className="absolute left-0 top-0 w-1.5 h-full opacity-0 group-hover:opacity-100 transition-all duration-300"
                     style={{ backgroundColor: "rgb(244, 63, 94)" }}
@@ -211,7 +217,7 @@ export default function Hero() {
                     </svg>
                     </div>
                 </div>
-            </div>
+            </button>
         </div>
     </main>
   );

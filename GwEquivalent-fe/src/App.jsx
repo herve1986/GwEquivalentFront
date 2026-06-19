@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Outlet } from "react-router-dom";
 import Hero from "./modules/home/components/Hero";
 import Navbar from "./modules/shared/componemnts/Navbar";
 import UniversePage from "./modules/universe/components/UniversePage";
@@ -17,13 +17,9 @@ function App() {
       />
 
       <Navbar />
+      <Outlet />
 
-      <Routes>
-        <Route path="/" element={<Hero />} />
-        <Route path="/40k" element={<UniversePage type="40k" />} />
-        <Route path="/aos" element={<UniversePage type="aos" />} />
-        <Route path="/horus-heresy" element={<UniversePage type="horus-heresy" />} />
-      </Routes>
+      
     </div>
   );
 }
