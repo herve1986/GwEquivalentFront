@@ -5,8 +5,8 @@ export const router = createBrowserRouter([
         loader,
         children [
             {
-                path: '40k',
-                element: <W40k />,
+                path: 'GameArmy',
+                element: <GameArmy />,
             }
         ]
 ])

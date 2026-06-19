@@ -1,4 +1,9 @@
+import { useNavigate } from "react-router-dom";
+
 export default function Hero() {
+
+    const navigate = useNavigate();
+
   return (
     <main className="flex-1 flex flex-col justify-center max-w-4xl mx-auto px-6 py-12 relative z-10 w-full space-y-10">
         <div className="text-center space-y-4">
@@ -21,7 +26,7 @@ export default function Hero() {
 
         <div className="border border-[#2a2a2a]/60 rounded-xl bg-[#111112]/40 divide-y divide-[#2a2a2a]/30 overflow-hidden shadow-2xl">
             <button 
-           // onClick={}
+            onClick={() => navigate("/GameArmy")}
             type="button"
             className="group relative flex w-full flex-col justify-between gap-4 px-6 py-5 text-left transition-all duration-300 hover:bg-white/[0.015] md:flex-row md:items-center md:px-8 md:py-6"
             >
