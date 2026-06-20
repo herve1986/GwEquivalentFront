@@ -125,7 +125,7 @@ export default function UniversePage({ type }) {
           </div>
       </section>
       <h3
-        class="font-serif font-light mt-10 text-2xl italic text-[#a8a892] flex items-center gap-2"
+        class="font-serif font-light mt-10 mb-4 text-2xl italic text-[#a8a892] flex items-center gap-2"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
