@@ -1,7 +1,9 @@
-
+import { useEffect, useState } from "react";
+import { factionLabels } from "../../../constants/enums";
 
 const universeData = {
   "40k": {
+    gameId: 1,
     title: "Warhammer 40,000",
     tag: "Proxies STL 40k",
     description:
@@ -9,6 +11,7 @@ const universeData = {
     factions: ["Imperium", "Chaos", "Xenos"]
     },
   aos: {
+    gameId: 2,
     title: "Age of Sigmar",
     tag: "Proxies STL AoS",
     description:
@@ -16,6 +19,7 @@ const universeData = {
     factions: ["Ordre", "Chaos", "Mort", "Destruction" ]
     },
   "horus-heresy": {
+    gameId: 3,
     title: "The Horus Heresy",
     tag: "Proxies STL 30k",
     description:
@@ -24,109 +28,27 @@ const universeData = {
     },
 };
 
-const armyData = {
-  "40k": [
-    {
-      id: "space_marines",
-      allegiance: "Imperium",
-      name: "Space Marines",
-      description:
-        "Les défenseurs ultimes de l'humanité. Guerriers génétiquement modifiés, vêtus d'armures énergétiques lourdes et armés des redoutables Bolters.",
-      specificities: 3,
-    },
-    {
-      id: "astra_militarum",
-      allegiance: "Imperium",
-      name: "Astra Militarum",
-      description:
-        "Le marteau de l'Empereur. Des milliards de soldats humains ordinaires épaulés par d'immenses formations de chars lourds et d'artillerie dévastatrice.",
-      specificities: 3,
-    },
-    {
-      id: "adeptus_custodes",
-      allegiance: "Imperium",
-      name: "Adeptus Custodes",
-      description:
-        "Demi-dieux dorés de la guerre. Les guerriers les plus denses d'élite de l'Imperium, indestructibles et dotés d'une force parfaite.",
-      specificities: 3,
-    },
-    {
-      id: "chaos_space_marines",
-      allegiance: "Chaos",
-      name: "Chaos Space Marines",
-      description:
-        "Anciens défenseurs de l'humanité corrompus par les puissances du Chaos, ils cherchent vengeance contre l'Imperium.",
-      specificities: 3,
-    },
-    {
-      id: "death_guard",
-      allegiance: "Chaos",
-      name: "Death Guard",
-      description:
-        "Les serviteurs de Nurgle. Des guerriers pestilentiels, résistants et corrompus par les maladies du dieu de la putréfaction.",
-      specificities: 3,
-    },
-    {
-      id: "necrons",
-      allegiance: "Xenos",
-      name: "Nécrons",
-      description:
-        "Une race ancienne de cyborgs métalliques immortels qui se réveillent après des millions d'années de sommeil.",
-      specificities: 3,
-    },
-  ],
-
-  aos: [
-    {
-      id: "stormcast_eternals",
-      allegiance: "Ordre",
-      name: "Stormcast Eternals",
-      description:
-        "Les champions sacrés réincarnés du dieu Sigmar. Vêtus d'armures en Sigmarite doré, ils sont projetés sur le champ de bataille depuis les cieux par la foudre.",
-      specificities: 3,
-    },
-    {
-      id: "cities_of_sigmar",
-      allegiance: "Ordre",
-      name: "Cities of Sigmar",
-      description:
-        "Les cités libres des Royaumes Mortels, défendues par des humains, des duardins et des aelfes unis sous la bannière de Sigmar.",
-      specificities: 3,
-    },
-    {
-      id: "soulblight_gravelords",
-      allegiance: "Mort",
-      name: "Soulblight Gravelords",
-      description:
-        "Des dynasties vampiriques accompagnées de légions de morts-vivants, de squelettes et de créatures cauchemardesques.",
-      specificities: 3,
-    },
-  ],
-
-  "horus-heresy": [
-    {
-      id: "sons_of_horus",
-      allegiance: "Traitres",
-      name: "Sons of Horus",
-      description:
-        "La légion du Maître de Guerre Horus, fer de lance de la rébellion contre l'Empereur.",
-      specificities: 3,
-    },
-    {
-      id: "ultramarines_30k",
-      allegiance: "Loyalistes",
-      name: "Ultramarines",
-      description:
-        "Une légion loyaliste disciplinée, symbole d'organisation militaire et de doctrine stratégique.",
-      specificities: 3,
-    },
-  ],
-};
-
-
 export default function UniversePage({ type }) {
   const universe = universeData[type];
-  const armies = armyData[type] || [];
+  const [armies, setArmies] = useState([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    async function loadArmies() {
+      try {
+        const response = await fetch("https://localhost:7292/api/Armies");
+        const data = await response.json();
+
+        setArmies(data);
+      } catch (error) {
+        console.error("Erreur lors du chargement des armées :", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadArmies();
+  }, []);
+
 
   if (!universe) {
     return (
@@ -135,6 +57,7 @@ export default function UniversePage({ type }) {
       </main>
     );
   }
+  const filteredArmies = armies.filter((army) => army.game === universe.gameId);
 
   return (
     <main className="max-w-6xl mx-auto px-6 py-12 relative z-10">
@@ -186,9 +109,9 @@ export default function UniversePage({ type }) {
                 className="text-white font-bold"
                 style={{ color: "rgb(56, 189, 248)" }}
               >
-                8
+                {filteredArmies.length}
               </span>{" "}
-              sur 8 Codex Enregistrés
+              armées enregistrées
             </div>
           </div>
 
@@ -226,7 +149,7 @@ export default function UniversePage({ type }) {
           </div>
       </section>
       <h3
-        class="font-serif font-light mt-10 mb-4 text-2xl italic text-[#a8a892] flex items-center gap-2"
+        className="font-serif font-light mt-10 mb-4 text-2xl italic text-[#a8a892] flex items-center gap-2"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -235,10 +158,10 @@ export default function UniversePage({ type }) {
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="lucide lucide-book-open w-5 h-5 text-[#c5a059]"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="lucide lucide-book-open w-5 h-5 text-[#c5a059]"
           aria-hidden="true"
         >
           <path d="M12 7v14"></path>
@@ -250,10 +173,10 @@ export default function UniversePage({ type }) {
       </h3>
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 mt-8">
-        {armies.map((army) => (
+        {filteredArmies.map((army) => (
         <div
-          key={army.id}
-          id={`faction-card-${army.id}`}
+          key={army.armyId}
+          id={`faction-card-${army.armyId}`}
           className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] p-5 flex flex-col justify-between min-h-[250px] transition-all duration-300 rounded-none cursor-pointer relative"
         >
           <div className="w-8 h-1 bg-[#c5a059] mb-4 transition-all duration-300 group-hover:w-16"></div>
@@ -261,7 +184,7 @@ export default function UniversePage({ type }) {
           <div className="space-y-3 flex-1">
             <div className="flex items-center justify-between">
               <span className="text-[9px] font-sans text-[#666] leading-relaxed uppercase tracking-[0.2em] font-medium">
-                {army.allegiance}
+                {factionLabels[army.faction] ?? "Faction inconnue"}
               </span>
 
             </div>
@@ -276,7 +199,7 @@ export default function UniversePage({ type }) {
           </div>
 
           <div className="pt-4 mt-4 border-t border-[#2a2a2a]/60 flex items-center justify-between text-[10px] text-[#555] font-sans uppercase tracking-[0.1em]">
-            <div>{army.specificities} Spécificités</div>
+            <div>{army.specificities ?? 0} Spécificités</div>
 
             <span className="text-[#c5a059] font-sans font-medium hover:text-white inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-300">
               Consulter →
