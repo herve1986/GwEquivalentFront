@@ -9,10 +9,12 @@ export default function UniversePage() {
   const [armies, setArmies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedFaction, setSelectedFaction] = useState(null);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
 
     setSelectedFaction(null);
+    setSearch("");
 
     async function loadData() {
     try {
@@ -29,13 +31,12 @@ export default function UniversePage() {
       const armiesData = await armiesResponse.json();
 
       setArmies(armiesData);
-    } catch (error) {
-      console.error("Erreur lors du chargement des données :", error);
-    } finally {
-      setLoading(false);
+      } catch (error) {
+        console.error("Erreur lors du chargement des données :", error);
+      } finally {
+        setLoading(false);
+      }
     }
-  }
-
   loadData();
   }, [universeId]);
 
@@ -46,13 +47,22 @@ export default function UniversePage() {
       </main>
     );
   }
+
   const universeArmies = armies.filter(
   (army) => army.universe?.universeId === universeId
   );
 
-  const filteredArmies = selectedFaction
-    ? universeArmies.filter((army) => army.faction === selectedFaction)
-    : universeArmies;
+  const filteredArmies = universeArmies.filter((army) => {
+    const matchFaction = selectedFaction
+      ? army.faction === selectedFaction
+      : true;
+
+    const matchSearch = army.name
+      .toLowerCase()
+      .includes(search.toLowerCase());
+
+    return matchFaction && matchSearch;
+  });
 
   const factions = [...new Set(universeArmies.map((army) => army.faction))];
 
@@ -97,6 +107,8 @@ export default function UniversePage() {
               placeholder="Rechercher une armée"
               className="w-full bg-[#0a0a0b] border border-[#2a2a2a] text-[#e0e0d6] placeholder-[#666] rounded-lg pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-[#c5a059] transition font-sans"
               type="text"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
             />
           </div>
 
