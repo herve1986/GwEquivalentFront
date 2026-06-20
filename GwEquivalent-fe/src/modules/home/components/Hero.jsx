@@ -93,12 +93,12 @@ export default function Hero() {
             <button 
             onClick={() => navigate("/aos")}
             type="button"
-            className="group relative px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
+            className="group relative w-full px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
                 <div
                     className="absolute left-0 top-0 w-1.5 h-full opacity-0 group-hover:opacity-100 transition-all duration-300"
                     style={{ backgroundColor: "rgb(234, 179, 8)" }}
-                ></div>
-
+                >
+                </div>
                 <div className="flex items-center gap-4 md:gap-6">
                     <span className="font-mono text-xs text-[#444] group-hover:text-white/80 transition-colors">
                     02
@@ -161,7 +161,7 @@ export default function Hero() {
             <button 
             onClick={() => navigate("/horus-heresy")}
             type="button"
-            className="group relative px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
+            className="group relative w-full px-6 py-5 md:px-8 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.015] transition-all duration-300">
                 <div
                     className="absolute left-0 top-0 w-1.5 h-full opacity-0 group-hover:opacity-100 transition-all duration-300"
                     style={{ backgroundColor: "rgb(244, 63, 94)" }}
