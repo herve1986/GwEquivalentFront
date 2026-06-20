@@ -6,19 +6,22 @@ const universeData = {
     tag: "Proxies STL 40k",
     description:
       "Ici tu peux afficher les informations liées aux alternatives, proxies et fichiers STL pour Warhammer 40,000.",
-  },
+    factions: ["Imperium", "Chaos", "Xenos"]
+    },
   aos: {
     title: "Age of Sigmar",
     tag: "Proxies STL AoS",
     description:
       "Ici tu peux afficher les informations liées aux alternatives, proxies et fichiers STL pour Age of Sigmar.",
-  },
+    factions: ["Ordre", "Chaos", "Mort", "Destruction" ]
+    },
   "horus-heresy": {
     title: "The Horus Heresy",
     tag: "Proxies STL 30k",
     description:
       "Ici tu peux afficher les informations liées aux alternatives, proxies et fichiers STL pour The Horus Heresy.",
-  },
+    factions: ["Loyalistes", "Traitres"]
+    },
 };
 
 export default function UniversePage({ type }) {
@@ -111,20 +114,104 @@ export default function UniversePage({ type }) {
             <button className="text-[10px] uppercase tracking-wider px-3 py-1 rounded border font-sans font-medium transition cursor-pointer select-none bg-[#0a0a0b] text-[#666] border-[#2a2a2a] hover:border-[#a8a892] hover:text-[#e0e0d6]">
               Toutes
             </button>
-
-            <button className="text-[10px] uppercase tracking-wider px-3 py-1 rounded border font-sans font-medium transition cursor-pointer select-none bg-[#0a0a0b] text-[#666] border-[#2a2a2a] hover:border-[#a8a892] hover:text-[#e0e0d6]">
-              Imperium
+            {universe.factions.map((faction) => (
+            <button
+              key={faction}
+              className="text-[10px] uppercase tracking-wider px-3 py-1 rounded border font-sans font-medium transition cursor-pointer select-none bg-[#0a0a0b] text-[#666] border-[#2a2a2a] hover:border-[#a8a892] hover:text-[#e0e0d6]"
+            >
+              {faction}
             </button>
-
-            <button className="text-[10px] uppercase tracking-wider px-3 py-1 rounded border font-sans font-medium transition cursor-pointer select-none bg-[#0a0a0b] text-[#666] border-[#2a2a2a] hover:border-[#a8a892] hover:text-[#e0e0d6]">
-              Chaos
-            </button>
-
-            <button className="text-[10px] uppercase tracking-wider px-3 py-1 rounded border font-sans font-medium transition cursor-pointer select-none bg-[#0a0a0b] text-[#666] border-[#2a2a2a] hover:border-[#a8a892] hover:text-[#e0e0d6]">
-              Xenos
-            </button>
+          ))}
           </div>
       </section>
+      <h3
+        class="font-serif font-light mt-10 text-2xl italic text-[#a8a892] flex items-center gap-2"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="lucide lucide-book-open w-5 h-5 text-[#c5a059]"
+          aria-hidden="true"
+        >
+          <path d="M12 7v14"></path>
+          <path
+            d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+          ></path>
+        </svg>
+        Factions Répertoriées
+      </h3>
+
+      <div
+        id="faction-card-stormcast_eternals"
+        class="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] p-5 flex flex-col justify-between min-h-[250px] transition-all duration-300 rounded-none cursor-pointer relative"
+      >
+        <div
+          class="w-8 h-1 bg-[#c5a059] mb-4 transition-all duration-300 group-hover:w-16"
+        ></div>
+
+        <div class="space-y-3 flex-1">
+          <div class="flex items-center justify-between">
+            <span
+              class="text-[9px] font-sans text-[#666] leading-relaxed uppercase tracking-[0.2em] font-medium"
+            >
+              Order
+            </span>
+
+            <button
+              class="p-1 px-1.5 bg-[#0a0a0b] rounded border border-[#2a2a2a] hover:border-[#c5a059] transition cursor-pointer text-[#666] hover:text-[#c5a059]"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-bookmark w-3 h-3 text-[#666]"
+                aria-hidden="true"
+              >
+                <path
+                  d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"
+                ></path>
+              </svg>
+            </button>
+          </div>
+
+          <h4
+            class="text-xl font-serif font-light text-[#e0e0d6] leading-tight group-hover:text-[#c5a059] transition duration-300"
+          >
+            Stormcast Eternals
+          </h4>
+
+          <p class="text-xs font-sans text-[#888] leading-relaxed line-clamp-3">
+            Les champions sacrés réincarnés du dieu Sigmar. Vêtus d'armures en
+            Sigmarite doré, ils sont projetés sur le champ de bataille depuis les
+            cieux par la foudre.
+          </p>
+        </div>
+
+        <div
+          class="pt-4 mt-4 border-t border-[#2a2a2a]/60 flex items-center justify-between text-[10px] text-[#555] font-sans uppercase tracking-[0.1em]"
+        >
+          <div>3 Spécificités</div>
+
+          <span
+            class="text-[#c5a059] font-sans font-medium hover:text-white inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-300"
+          >
+            Consulter →
+          </span>
+        </div>
+      </div>
     </main>
   );
 }
