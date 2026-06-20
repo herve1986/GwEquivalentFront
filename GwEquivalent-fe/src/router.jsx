@@ -14,6 +14,10 @@ export const router = createBrowserRouter([
         element: <Hero />,
       },
       {
+        path: "hero",
+        element: <Hero type="hero" />,
+      },
+      {
         path: "40k",
         element: <UniversePage type="40k" />,
       },
