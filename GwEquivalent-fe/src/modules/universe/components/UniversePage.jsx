@@ -24,8 +24,109 @@ const universeData = {
     },
 };
 
+const armyData = {
+  "40k": [
+    {
+      id: "space_marines",
+      allegiance: "Imperium",
+      name: "Space Marines",
+      description:
+        "Les défenseurs ultimes de l'humanité. Guerriers génétiquement modifiés, vêtus d'armures énergétiques lourdes et armés des redoutables Bolters.",
+      specificities: 3,
+    },
+    {
+      id: "astra_militarum",
+      allegiance: "Imperium",
+      name: "Astra Militarum",
+      description:
+        "Le marteau de l'Empereur. Des milliards de soldats humains ordinaires épaulés par d'immenses formations de chars lourds et d'artillerie dévastatrice.",
+      specificities: 3,
+    },
+    {
+      id: "adeptus_custodes",
+      allegiance: "Imperium",
+      name: "Adeptus Custodes",
+      description:
+        "Demi-dieux dorés de la guerre. Les guerriers les plus denses d'élite de l'Imperium, indestructibles et dotés d'une force parfaite.",
+      specificities: 3,
+    },
+    {
+      id: "chaos_space_marines",
+      allegiance: "Chaos",
+      name: "Chaos Space Marines",
+      description:
+        "Anciens défenseurs de l'humanité corrompus par les puissances du Chaos, ils cherchent vengeance contre l'Imperium.",
+      specificities: 3,
+    },
+    {
+      id: "death_guard",
+      allegiance: "Chaos",
+      name: "Death Guard",
+      description:
+        "Les serviteurs de Nurgle. Des guerriers pestilentiels, résistants et corrompus par les maladies du dieu de la putréfaction.",
+      specificities: 3,
+    },
+    {
+      id: "necrons",
+      allegiance: "Xenos",
+      name: "Nécrons",
+      description:
+        "Une race ancienne de cyborgs métalliques immortels qui se réveillent après des millions d'années de sommeil.",
+      specificities: 3,
+    },
+  ],
+
+  aos: [
+    {
+      id: "stormcast_eternals",
+      allegiance: "Ordre",
+      name: "Stormcast Eternals",
+      description:
+        "Les champions sacrés réincarnés du dieu Sigmar. Vêtus d'armures en Sigmarite doré, ils sont projetés sur le champ de bataille depuis les cieux par la foudre.",
+      specificities: 3,
+    },
+    {
+      id: "cities_of_sigmar",
+      allegiance: "Ordre",
+      name: "Cities of Sigmar",
+      description:
+        "Les cités libres des Royaumes Mortels, défendues par des humains, des duardins et des aelfes unis sous la bannière de Sigmar.",
+      specificities: 3,
+    },
+    {
+      id: "soulblight_gravelords",
+      allegiance: "Mort",
+      name: "Soulblight Gravelords",
+      description:
+        "Des dynasties vampiriques accompagnées de légions de morts-vivants, de squelettes et de créatures cauchemardesques.",
+      specificities: 3,
+    },
+  ],
+
+  "horus-heresy": [
+    {
+      id: "sons_of_horus",
+      allegiance: "Traitres",
+      name: "Sons of Horus",
+      description:
+        "La légion du Maître de Guerre Horus, fer de lance de la rébellion contre l'Empereur.",
+      specificities: 3,
+    },
+    {
+      id: "ultramarines_30k",
+      allegiance: "Loyalistes",
+      name: "Ultramarines",
+      description:
+        "Une légion loyaliste disciplinée, symbole d'organisation militaire et de doctrine stratégique.",
+      specificities: 3,
+    },
+  ],
+};
+
+
 export default function UniversePage({ type }) {
   const universe = universeData[type];
+  const armies = armyData[type] || [];
 
   if (!universe) {
     return (
@@ -36,8 +137,8 @@ export default function UniversePage({ type }) {
   }
 
   return (
-    <main className="max-w-4xl mx-auto px-6 py-12 relative z-10">
-      <div className="border border-[#2a2a2a]/60 rounded-xl bg-[#111112]/40 p-8 shadow-2xl">
+    <main className="max-w-6xl mx-auto px-6 py-12 relative z-10">
+      <div className="border border-[#2a2a2a]/60 rounded-xl bg-[#141416] p-8 shadow-2xl">
         <span className="text-[9px] font-mono tracking-wider px-2 py-0.5 uppercase rounded border text-[#c5a059] border-[#c5a059]/20 bg-[#c5a059]/10">
           {universe.tag}
         </span>
@@ -148,69 +249,41 @@ export default function UniversePage({ type }) {
         Factions Répertoriées
       </h3>
 
-      <div
-        id="faction-card-stormcast_eternals"
-        class="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] p-5 flex flex-col justify-between min-h-[250px] transition-all duration-300 rounded-none cursor-pointer relative"
-      >
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 mt-8">
+        {armies.map((army) => (
         <div
-          class="w-8 h-1 bg-[#c5a059] mb-4 transition-all duration-300 group-hover:w-16"
-        ></div>
+          key={army.id}
+          id={`faction-card-${army.id}`}
+          className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] p-5 flex flex-col justify-between min-h-[250px] transition-all duration-300 rounded-none cursor-pointer relative"
+        >
+          <div className="w-8 h-1 bg-[#c5a059] mb-4 transition-all duration-300 group-hover:w-16"></div>
 
-        <div class="space-y-3 flex-1">
-          <div class="flex items-center justify-between">
-            <span
-              class="text-[9px] font-sans text-[#666] leading-relaxed uppercase tracking-[0.2em] font-medium"
-            >
-              Order
-            </span>
+          <div className="space-y-3 flex-1">
+            <div className="flex items-center justify-between">
+              <span className="text-[9px] font-sans text-[#666] leading-relaxed uppercase tracking-[0.2em] font-medium">
+                {army.allegiance}
+              </span>
 
-            <button
-              class="p-1 px-1.5 bg-[#0a0a0b] rounded border border-[#2a2a2a] hover:border-[#c5a059] transition cursor-pointer text-[#666] hover:text-[#c5a059]"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="lucide lucide-bookmark w-3 h-3 text-[#666]"
-                aria-hidden="true"
-              >
-                <path
-                  d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"
-                ></path>
-              </svg>
-            </button>
+            </div>
+
+            <h4 className="text-xl font-serif font-light text-[#e0e0d6] leading-tight group-hover:text-[#c5a059] transition duration-300">
+              {army.name}
+            </h4>
+
+            <p className="text-xs font-sans text-[#888] leading-relaxed line-clamp-3">
+              {army.description}
+            </p>
           </div>
 
-          <h4
-            class="text-xl font-serif font-light text-[#e0e0d6] leading-tight group-hover:text-[#c5a059] transition duration-300"
-          >
-            Stormcast Eternals
-          </h4>
+          <div className="pt-4 mt-4 border-t border-[#2a2a2a]/60 flex items-center justify-between text-[10px] text-[#555] font-sans uppercase tracking-[0.1em]">
+            <div>{army.specificities} Spécificités</div>
 
-          <p class="text-xs font-sans text-[#888] leading-relaxed line-clamp-3">
-            Les champions sacrés réincarnés du dieu Sigmar. Vêtus d'armures en
-            Sigmarite doré, ils sont projetés sur le champ de bataille depuis les
-            cieux par la foudre.
-          </p>
+            <span className="text-[#c5a059] font-sans font-medium hover:text-white inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-300">
+              Consulter →
+            </span>
+          </div>
         </div>
-
-        <div
-          class="pt-4 mt-4 border-t border-[#2a2a2a]/60 flex items-center justify-between text-[10px] text-[#555] font-sans uppercase tracking-[0.1em]"
-        >
-          <div>3 Spécificités</div>
-
-          <span
-            class="text-[#c5a059] font-sans font-medium hover:text-white inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-300"
-          >
-            Consulter →
-          </span>
-        </div>
+      ))}
       </div>
     </main>
   );
