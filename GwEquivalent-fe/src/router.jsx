@@ -18,16 +18,8 @@ export const router = createBrowserRouter([
         element: <Hero type="hero" />,
       },
       {
-        path: "40k",
-        element: <UniversePage type="40k" />,
-      },
-      {
-        path: "aos",
-        element: <UniversePage type="aos" />,
-      },
-      {
-        path: "horus-heresy",
-        element: <UniversePage type="horus-heresy" />,
+        path: "universes/:universeId",
+        element: <UniversePage />,
       },
     ],
   },

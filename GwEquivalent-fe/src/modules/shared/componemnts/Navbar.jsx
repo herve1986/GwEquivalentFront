@@ -1,12 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 export default function Navbar() {
   const navigate = useNavigate();
   const [universesOpen, setUniversesOpen] = useState(false);
+  const [universes, setUniverses] = useState([]);
 
-  const goToUniverse = (path) => {
-    navigate(path);
+  useEffect(() => {
+    async function loadUniverses() {
+      try {
+        const response = await fetch("https://localhost:7292/api/Universes");
+        const data = await response.json();
+
+        setUniverses(data);
+      } catch (error) {
+        console.error("Erreur lors du chargement des univers :", error);
+      }
+    }
+
+    loadUniverses();
+  }, []);
+
+  const goToUniverse = (universeId) => {
+    navigate(`/universes/${universeId}`);
     setUniversesOpen(false);
   };
 
@@ -35,7 +51,7 @@ export default function Navbar() {
           </div>
 
           <p className="text-xs text-[#a8a892]/80 font-mono">
-            Index des plans d'impresion 3D pour Warhammer
+            Index des plans d'impression 3D pour Warhammer
           </p>
         </button>
 
@@ -51,29 +67,16 @@ export default function Navbar() {
 
             {universesOpen && (
               <div className="absolute right-0 mt-2 w-56 rounded-md border border-[#2a2a2a] bg-[#0a0a0b] shadow-xl z-50 overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => goToUniverse("/40k")}
-                  className="block w-full px-4 py-3 text-left text-xs font-sans uppercase tracking-widest text-[#c5a059] hover:bg-[#141416] hover:text-[#f5f0df] cursor-pointer"
-                >
-                  Warhammer 40,000
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToUniverse("/aos")}
-                  className="block w-full px-4 py-3 text-left text-xs font-sans uppercase tracking-widest text-[#c5a059] hover:bg-[#141416] hover:text-[#f5f0df] cursor-pointer"
-                >
-                  Age of Sigmar
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => goToUniverse("/horus-heresy")}
-                  className="block w-full px-4 py-3 text-left text-xs font-sans uppercase tracking-widest text-[#c5a059] hover:bg-[#141416] hover:text-[#f5f0df] cursor-pointer"
-                >
-                  The Horus Heresy
-                </button>
+                {universes.map((universe) => (
+                  <button
+                    key={universe.universeId}
+                    type="button"
+                    onClick={() => goToUniverse(universe.universeId)}
+                    className="block w-full px-4 py-3 text-left text-xs font-sans uppercase tracking-widest text-[#c5a059] hover:bg-[#141416] hover:text-[#f5f0df] cursor-pointer"
+                  >
+                    {universe.universeName}
+                  </button>
+                ))}
               </div>
             )}
           </div>

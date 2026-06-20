@@ -1,54 +1,43 @@
 import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { factionLabels } from "../../../constants/enums";
 
-const universeData = {
-  "40k": {
-    gameId: 1,
-    title: "Warhammer 40,000",
-    tag: "Proxies STL 40k",
-    description:
-      "Ici tu peux afficher les informations liées aux alternatives, proxies et fichiers STL pour Warhammer 40,000.",
-    factions: ["Imperium", "Chaos", "Xenos"]
-    },
-  aos: {
-    gameId: 2,
-    title: "Age of Sigmar",
-    tag: "Proxies STL AoS",
-    description:
-      "Ici tu peux afficher les informations liées aux alternatives, proxies et fichiers STL pour Age of Sigmar.",
-    factions: ["Ordre", "Chaos", "Mort", "Destruction" ]
-    },
-  "horus-heresy": {
-    gameId: 3,
-    title: "The Horus Heresy",
-    tag: "Proxies STL 30k",
-    description:
-      "Ici tu peux afficher les informations liées aux alternatives, proxies et fichiers STL pour The Horus Heresy.",
-    factions: ["Loyalistes", "Traitres"]
-    },
-};
+export default function UniversePage() {
 
-export default function UniversePage({ type }) {
-  const universe = universeData[type];
+  const { universeId } = useParams();
+  const [universe, setUniverse] = useState(null);
   const [armies, setArmies] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedFaction, setSelectedFaction] = useState(null);
+
   useEffect(() => {
-    async function loadArmies() {
-      try {
-        const response = await fetch("https://localhost:7292/api/Armies");
-        const data = await response.json();
 
-        setArmies(data);
-      } catch (error) {
-        console.error("Erreur lors du chargement des armées :", error);
-      } finally {
-        setLoading(false);
-      }
+    setSelectedFaction(null);
+
+    async function loadData() {
+    try {
+      const universesResponse = await fetch("https://localhost:7292/api/Universes");
+      const universesData = await universesResponse.json();
+
+      const selectedUniverse = universesData.find(
+        (u) => u.universeId === universeId
+      );
+
+      setUniverse(selectedUniverse);
+
+      const armiesResponse = await fetch("https://localhost:7292/api/Armies");
+      const armiesData = await armiesResponse.json();
+
+      setArmies(armiesData);
+    } catch (error) {
+      console.error("Erreur lors du chargement des données :", error);
+    } finally {
+      setLoading(false);
     }
+  }
 
-    loadArmies();
-  }, []);
-
+  loadData();
+  }, [universeId]);
 
   if (!universe) {
     return (
@@ -57,7 +46,15 @@ export default function UniversePage({ type }) {
       </main>
     );
   }
-  const filteredArmies = armies.filter((army) => army.game === universe.gameId);
+  const universeArmies = armies.filter(
+  (army) => army.universe?.universeId === universeId
+  );
+
+  const filteredArmies = selectedFaction
+    ? universeArmies.filter((army) => army.faction === selectedFaction)
+    : universeArmies;
+
+  const factions = [...new Set(universeArmies.map((army) => army.faction))];
 
   return (
     <main className="max-w-6xl mx-auto px-6 py-12 relative z-10">
@@ -67,7 +64,7 @@ export default function UniversePage({ type }) {
         </span>
 
         <h1 className="mt-6 text-4xl md:text-5xl font-serif font-light text-white">
-          {universe.title}
+          {universe.universeName}
         </h1>
 
         <p className="mt-4 text-sm text-[#a8a892] leading-relaxed">
@@ -135,17 +132,29 @@ export default function UniversePage({ type }) {
               Allégances :
             </span>
 
-            <button className="text-[10px] uppercase tracking-wider px-3 py-1 rounded border font-sans font-medium transition cursor-pointer select-none bg-[#0a0a0b] text-[#666] border-[#2a2a2a] hover:border-[#a8a892] hover:text-[#e0e0d6]">
+            <button
+              onClick={() => setSelectedFaction(null)}
+              className={`text-[10px] uppercase tracking-wider px-3 py-1 rounded border font-sans font-medium transition cursor-pointer select-none ${
+                selectedFaction === null
+                  ? "bg-[#c5a059]/10 text-[#c5a059] border-[#c5a059]/40"
+                  : "bg-[#0a0a0b] text-[#666] border-[#2a2a2a] hover:border-[#a8a892] hover:text-[#e0e0d6]"
+              }`}
+            >
               Toutes
             </button>
-            {universe.factions.map((faction) => (
-            <button
-              key={faction}
-              className="text-[10px] uppercase tracking-wider px-3 py-1 rounded border font-sans font-medium transition cursor-pointer select-none bg-[#0a0a0b] text-[#666] border-[#2a2a2a] hover:border-[#a8a892] hover:text-[#e0e0d6]"
-            >
-              {faction}
-            </button>
-          ))}
+            {factions.map((faction) => (
+              <button
+                key={faction}
+                onClick={() => setSelectedFaction(faction)}
+                className={`text-[10px] uppercase tracking-wider px-3 py-1 rounded border font-sans font-medium transition cursor-pointer select-none ${
+                  selectedFaction === faction
+                    ? "bg-[#c5a059]/10 text-[#c5a059] border-[#c5a059]/40"
+                    : "bg-[#0a0a0b] text-[#666] border-[#2a2a2a] hover:border-[#a8a892] hover:text-[#e0e0d6]"
+                }`}
+              >
+                {factionLabels[faction] ?? faction}
+              </button>
+            ))}
           </div>
       </section>
       <h3
