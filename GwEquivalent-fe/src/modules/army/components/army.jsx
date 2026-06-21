@@ -73,7 +73,7 @@ export default function ArmyPage() {
               <span className="text-[9px] tracking-[0.25em] h-5 inline-flex items-center uppercase font-sans font-semibold px-2 py-0.5 rounded border text-red-400 border-red-900/40 bg-red-950/20">
                 {army.universe?.universeName ?? "Univers inconnu"}
               </span>
-              <span className="text-[9px] tracking-[0.25em] h-5 inline-flex items-center uppercase font-sans font-semibold px-2 py-0.5 rounded border text-sky-400 border-sky-900/30 bg-sky-950/10">
+              <span className="text-[9px] tracking-[0.25em] ml-3 h-5 inline-flex items-center uppercase font-sans font-semibold px-2 py-0.5 rounded border text-sky-400 border-sky-900/30 bg-sky-950/10">
                 {factionLabels[army.faction] ?? "Faction inconnue"}
               </span>
             </div>

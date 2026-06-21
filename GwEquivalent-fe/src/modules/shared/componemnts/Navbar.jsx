@@ -5,6 +5,8 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [universesOpen, setUniversesOpen] = useState(false);
   const [universes, setUniverses] = useState([]);
+  const [username, setUsername] = useState(null);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   useEffect(() => {
     async function loadUniverses() {
@@ -18,13 +20,45 @@ export default function Navbar() {
       }
     }
 
-    loadUniverses();
+    const loadAuth = () => {
+      const storedUsername = localStorage.getItem("username");
+      setUsername(storedUsername);
+
+      if (storedUsername) {
+        loadUniverses();
+      } else {
+        setUniverses([]);
+        setUniversesOpen(false);
+      }
+    };
+
+    loadAuth();
+
+    window.addEventListener("authChanged", loadAuth);
+
+    return () => {
+      window.removeEventListener("authChanged", loadAuth);
+    };
   }, []);
 
   const goToUniverse = (universeId) => {
     navigate(`/universes/${universeId}`);
     setUniversesOpen(false);
   };
+
+  const logout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("username");
+
+  setUsername(null);
+  setUniverses([]);
+  setUniversesOpen(false);
+  setUserMenuOpen(false);
+
+  window.dispatchEvent(new Event("authChanged"));
+
+  navigate("/");
+};
 
   return (
     <nav className="border-b border-[#3d3d33] bg-[#0a0a0b]/80 backdrop-blur-md sticky top-0 z-40">
@@ -56,6 +90,7 @@ export default function Navbar() {
         </button>
 
         <div className="flex items-center gap-4">
+          {username && (
           <div className="relative">
             <button
               type="button"
@@ -80,13 +115,39 @@ export default function Navbar() {
               </div>
             )}
           </div>
+          )}
 
+          {username ? (
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setUserMenuOpen(!userMenuOpen)}
+              className="rounded-md border border-[#c5a059]/50 bg-[#0a0a0b] px-5 py-2 text-xs font-sans uppercase tracking-widest text-[#c5a059] transition-all duration-300 hover:border-[#c5a059] hover:bg-[#151516] hover:text-[#f5f0df] cursor-pointer"
+            >
+              {username}
+            </button>
+
+            {userMenuOpen && (
+              <div className="absolute right-0 mt-2 w-56 rounded-md border border-[#2a2a2a] bg-[#0a0a0b] shadow-xl z-50 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="block w-full px-4 py-3 text-left text-xs font-sans uppercase tracking-widest text-red-400 hover:bg-[#141416] hover:text-red-300 cursor-pointer"
+                >
+                  Déconnexion
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
           <button
+            onClick={() => navigate("/login")}
             type="button"
             className="rounded-md border border-[#c5a059]/50 px-5 py-2 text-xs font-sans uppercase tracking-widest text-[#c5a059] transition-all duration-300 hover:border-[#c5a059] hover:bg-[#c5a059]/10 hover:text-[#f5f0df] cursor-pointer"
           >
             Connexion
           </button>
+        )}
         </div>
       </div>
     </nav>
