@@ -1,10 +1,12 @@
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { factionLabels } from "../../../constants/enums";
+import { useNavigate } from "react-router-dom";
 
 
 export default function ArmyPage() {
 
+  const navigate = useNavigate();
   const { armyId } = useParams();
   const [loading, setLoading] = useState(true);
   const [army, setArmy] = useState(null);
@@ -46,7 +48,9 @@ export default function ArmyPage() {
       <div className="space-y-10 animate-fade-in text-[#e0e0d6]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2a2a2a] pb-6">
           <div className="flex items-center gap-4">
-            <button className="flex items-center gap-2 px-4 py-2 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] text-[#a8a892] hover:text-[#e0e0d6] font-sans text-xs uppercase tracking-wider transition cursor-pointer">
+            <button 
+            onClick={() => navigate(`/universes/${army.universe.universeId}`)}
+            className="flex items-center gap-2 px-4 py-2 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] text-[#a8a892] hover:text-[#e0e0d6] font-sans text-xs uppercase tracking-wider transition cursor-pointer">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -67,6 +71,9 @@ export default function ArmyPage() {
             </button>
 
             <div className="space-y-1">
+              <span className="text-[9px] tracking-[0.25em] h-5 inline-flex items-center uppercase font-sans font-semibold px-2 py-0.5 rounded border text-red-400 border-red-900/40 bg-red-950/20">
+                {army.universe?.universeName ?? "Univers inconnu"}
+              </span>
               <span className="text-[9px] tracking-[0.25em] h-5 inline-flex items-center uppercase font-sans font-semibold px-2 py-0.5 rounded border text-sky-400 border-sky-900/30 bg-sky-950/10">
                 {factionLabels[army.faction] ?? "Faction inconnue"}
               </span>
