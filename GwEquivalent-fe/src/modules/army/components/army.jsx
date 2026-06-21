@@ -12,26 +12,25 @@ export default function ArmyPage() {
   const [army, setArmy] = useState(null);
   const [miniatures, setMiniatures] = useState([]);
 
-  useEffect(() => 
-  {
-    async function LoadData() {
-      try{
-          const armyResponse = await fetch(`https://localhost:7292/api/Armies/${armyId}`);
-          const armyData = await armyResponse.json();
+  useEffect(() => {
+  async function loadData() {
+    try {
+      setLoading(true);
 
-          setArmy(armyData);
-      }
-      catch(error) {
-        console.error("Erreur lors du chargement des données :", error);
-      }
-      finally {
-        setLoading(false);
-      }
+      const armyResponse = await fetch(`https://localhost:7292/api/Armies/${armyId}`);
+      const armyData = await armyResponse.json();
+      setArmy(armyData);
 
-      const miniaturesResponse = await fetch
-
+      const miniaturesResponse = await fetch(`https://localhost:7292/api/Miniatures/${armyId}`);
+      const miniaturesData = await miniaturesResponse.json();
+      setMiniatures(miniaturesData);
+    } catch (error) {
+      console.error("Erreur lors du chargement des données :", error);
+    } finally {
+      setLoading(false);
     }
-    LoadData();
+  }
+  loadData();
   }, [armyId]);
 
    if (!army) {
@@ -182,32 +181,28 @@ export default function ArmyPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] transition-all duration-300 flex flex-col justify-between overflow-hidden relative rounded-none cursor-pointer">
+            {miniatures.map((miniature) => (
+            <div 
+            key={miniature.id}
+            className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] transition-all duration-300 flex flex-col justify-between overflow-hidden relative rounded-none cursor-pointer">
               <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0b]">
                 <img
-                  alt="Dryads"
+                  alt={miniature.name}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  src="https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=600&h=450&q=80"
+                  src={`https://localhost:7292${miniature.image}`}
                 />
-
                 <div className="absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-95 animate-fade-in"></div>
-
-                <div className="absolute bottom-3 left-4">
-                  <span className="text-[9px] font-sans font-bold uppercase tracking-widest text-[#c5a059] bg-[#c5a059]/15 border border-[#c5a059]/30 px-2 py-0.5 whitespace-nowrap">
-                    Nuée forestière
-                  </span>
-                </div>
               </div>
 
               <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                 <div className="space-y-1.5 animate-short-fade">
                   <h3 className="text-base font-serif font-medium text-white tracking-tight group-hover:text-[#c5a059] transition duration-200">
-                    Dryads
+                    {miniature.name}
                   </h3>
 
                   <p className="text-xs text-[#888] font-sans leading-relaxed line-clamp-3">
-                    Esprits mineurs agiles se fondant dans la brousse.
+                    {miniature.description ?? "Aucune description disponible"}
                   </p>
                 </div>
 
@@ -220,84 +215,7 @@ export default function ArmyPage() {
                 </div>
               </div>
             </div>
-
-            <div className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] transition-all duration-300 flex flex-col justify-between overflow-hidden relative rounded-none cursor-pointer">
-              <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0b]">
-                <img
-                  alt="Kurnoth Hunters"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  src="https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=600&h=450&q=80"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-95 animate-fade-in"></div>
-
-                <div className="absolute bottom-3 left-4">
-                  <span className="text-[9px] font-sans font-bold uppercase tracking-widest text-[#c5a059] bg-[#c5a059]/15 border border-[#c5a059]/30 px-2 py-0.5 whitespace-nowrap">
-                    Guerriers lourds
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                <div className="space-y-1.5 animate-short-fade">
-                  <h3 className="text-base font-serif font-medium text-white tracking-tight group-hover:text-[#c5a059] transition duration-200">
-                    Kurnoth Hunters
-                  </h3>
-
-                  <p className="text-xs text-[#888] font-sans leading-relaxed line-clamp-3">
-                    Chasseurs d'élite brandissant de grands arcs en bois de fer.
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-[#2a2a2a]/60 flex items-center justify-between text-[10px] font-sans uppercase tracking-widest mt-4">
-                  <span className="text-[#666]">3D IMPRESSION</span>
-
-                  <span className="text-[#c5a059] font-medium group-hover:text-white group-hover:translate-x-1 transition-all duration-300">
-                    Alternatives STL →
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] transition-all duration-300 flex flex-col justify-between overflow-hidden relative rounded-none cursor-pointer">
-              <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0b]">
-                <img
-                  alt="Treelord Ancient"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  src="https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=600&h=450&q=80"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-95 animate-fade-in"></div>
-
-                <div className="absolute bottom-3 left-4">
-                  <span className="text-[9px] font-sans font-bold uppercase tracking-widest text-[#c5a059] bg-[#c5a059]/15 border border-[#c5a059]/30 px-2 py-0.5 whitespace-nowrap">
-                    Souverain géant
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                <div className="space-y-1.5 animate-short-fade">
-                  <h3 className="text-base font-serif font-medium text-white tracking-tight group-hover:text-[#c5a059] transition duration-200">
-                    Treelord Ancient
-                  </h3>
-
-                  <p className="text-xs text-[#888] font-sans leading-relaxed line-clamp-3">
-                    Immense gardien millénaire capable d'invoquer des ronces.
-                  </p>
-                </div>
-
-                <div className="pt-4 border-t border-[#2a2a2a]/60 flex items-center justify-between text-[10px] font-sans uppercase tracking-widest mt-4">
-                  <span className="text-[#666]">3D IMPRESSION</span>
-
-                  <span className="text-[#c5a059] font-medium group-hover:text-white group-hover:translate-x-1 transition-all duration-300">
-                    Alternatives STL →
-                  </span>
-                </div>
-              </div>
-            </div>
+          ))}
           </div>
         </div>
       </div>
