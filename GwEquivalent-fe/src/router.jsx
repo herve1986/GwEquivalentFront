@@ -23,7 +23,7 @@ export const router = createBrowserRouter([
         element: <UniversePage />,
       },
       {
-        path: "army",
+        path: "army/:armyId",
         element: <ArmyPage />,
       }
     ],

@@ -1,6 +1,46 @@
 import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { factionLabels } from "../../../constants/enums";
+
 
 export default function ArmyPage() {
+
+  const { armyId } = useParams();
+  const [loading, setLoading] = useState(true);
+  const [army, setArmy] = useState(null);
+  const [miniatures, setMiniatures] = useState([]);
+
+  useEffect(() => 
+  {
+    async function LoadData() {
+      try{
+          const armyResponse = await fetch(`https://localhost:7292/api/Armies/${armyId}`);
+          const armyData = await armyResponse.json();
+
+          setArmy(armyData);
+      }
+      catch(error) {
+        console.error("Erreur lors du chargement des données :", error);
+      }
+      finally {
+        setLoading(false);
+      }
+
+      const miniaturesResponse = await fetch
+
+    }
+    LoadData();
+  }, [armyId]);
+
+   if (!army) {
+    return (
+      <main className="max-w-4xl mx-auto px-6 py-12">
+        <h1 className="text-3xl text-white">Page introuvable</h1>
+      </main>
+    );
+  }
+
+
   return (
     <main className="max-w-7xl mx-auto px-6 py-8 space-y-12 relative z-10">
       <div className="space-y-10 animate-fade-in text-[#e0e0d6]">
@@ -28,17 +68,13 @@ export default function ArmyPage() {
 
             <div className="space-y-1">
               <span className="text-[9px] tracking-[0.25em] h-5 inline-flex items-center uppercase font-sans font-semibold px-2 py-0.5 rounded border text-sky-400 border-sky-900/30 bg-sky-950/10">
-                Order
-              </span>
-
-              <span className="ml-2 text-[9px] tracking-[0.2em] font-sans text-[#666] uppercase font-bold">
-                Battletome AoS
+                {factionLabels[army.faction] ?? "Faction inconnue"}
               </span>
             </div>
           </div>
 
           <div className="text-right text-[10px] font-mono text-[#666] uppercase tracking-wider">
-            Fiche de Faction / SYLVANETH
+            Fiche de Faction / {army.name}
           </div>
         </div>
 
@@ -52,43 +88,30 @@ export default function ArmyPage() {
 
           <div className="flex flex-col md:flex-row md:items-center gap-6 pl-3">
             <div
-              className="w-16 h-16 rounded-none flex items-center justify-center shrink-0 border"
+              className="w-16 h-16 rounded-none flex items-center justify-center shrink-0"
               style={{
                 backgroundColor: "rgba(15, 118, 110, 0.07)",
                 borderColor: "rgb(197, 160, 89)",
                 boxShadow: "rgba(45, 212, 191, 0.082) 0px 0px 15px",
               }}
             >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="lucide lucide-leaf w-9 h-9 text-[#c5a059]"
-                aria-hidden="true"
-              >
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-              </svg>
+               {army.icon ? (
+                <img
+                src={`https://localhost:7292${army.icon}`}
+                alt={army.name}
+                className="object-contain w-full h-full"
+                />
+              ) : (
+                <span className="text-[#c5a059] text-xl">?</span>
+              )}
             </div>
 
             <div className="space-y-1">
               <h1 className="text-3xl md:text-4xl font-serif font-light text-white tracking-wide">
-                Sylvaneth
+                {army.name}
               </h1>
-
-              <p className="text-xs text-[#a8a892] italic font-serif">
-                Terme d'archive :
-                <span className="text-[#c5a059]"> Esprits de la Forêt</span>
-              </p>
-
               <p className="text-xs text-[#888] font-sans max-w-3xl pt-2 leading-relaxed">
-                Les enfants de la déesse Alarielle. Des dryades sylvestres et de gigantesques esprits de l'arbre courroucés protégeant la nature sauvage de la corruption.
+                {army.description}
               </p>
             </div>
           </div>

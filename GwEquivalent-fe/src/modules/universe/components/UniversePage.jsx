@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { factionLabels } from "../../../constants/enums";
 
 export default function UniversePage() {
 
   const { universeId } = useParams();
+  const navigate = useNavigate();
   const [universe, setUniverse] = useState(null);
   const [armies, setArmies] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -195,9 +196,10 @@ export default function UniversePage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 mt-8">
         {filteredArmies.map((army) => (
-        <div
+        <button
           key={army.armyId}
           id={`faction-card-${army.armyId}`}
+          onClick={() => navigate(`/army/${army.armyId}`)}
           className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] p-5 flex flex-col justify-between min-h-[250px] transition-all duration-300 rounded-none cursor-pointer relative"
         >
           <div className="w-8 h-1 bg-[#c5a059] mb-4 transition-all duration-300 group-hover:w-16"></div>
@@ -226,7 +228,7 @@ export default function UniversePage() {
               Consulter →
             </span>
           </div>
-        </div>
+        </button>
       ))}
       </div>
     </main>
