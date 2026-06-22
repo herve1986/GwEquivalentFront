@@ -1,26 +1,36 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 
 export default function MiniaturesPage() {
   const [loading, setLoading] = useState(true);
   const [miniature, setMiniature] = useState(null);
+  const [stl, setStl] = useState([]);
   const { miniatureId } = useParams();
+  const navigate = useNavigate();
 
 
   useEffect(() => {
-    async function loadData() {
-      try{
-        const miniaturesResponse = await fetch(`https://localhost:7292/api/Miniatures/GetById/${miniatureId}`);
-        const miniaturesData = await miniaturesResponse.json();
-        setMiniature(miniaturesData)
-      }
-      catch(error){
+  async function loadData() {
+    try {
+      const miniaturesResponse = await fetch(
+        `https://localhost:7292/api/Miniatures/GetById/${miniatureId}`
+      );
+      const miniaturesData = await miniaturesResponse.json();
+      setMiniature(miniaturesData);
+
+      const stlResponse = await fetch(
+        `https://localhost:7292/api/Stls/${miniatureId}`
+      );
+      const stlData = await stlResponse.json();
+      setStl(stlData);
+    } catch (error) {
       console.error("Erreur lors du chargement des données :", error);
-      } finally {
+    } finally {
       setLoading(false);
-      }
-    }  loadData();
+    }}
+  loadData();
   }, [miniatureId]);
 
   return (
@@ -28,7 +38,9 @@ export default function MiniaturesPage() {
       <div className="space-y-8 animate-fade-in text-[#e0e0d6]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2a2a2a] pb-6">
           <div className="flex items-center gap-4">
-            <button className="flex items-center gap-2 px-4 py-2 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] text-[#a8a892] hover:text-[#e0e0d6] font-sans text-xs uppercase tracking-wider transition cursor-pointer">
+            <button className="flex items-center gap-2 px-4 py-2 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] text-[#a8a892] hover:text-[#e0e0d6] font-sans text-xs uppercase tracking-wider transition cursor-pointer"
+            onClick={() => navigate(`/army/${miniature?.army?.id}`)}
+            >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
@@ -55,10 +67,12 @@ export default function MiniaturesPage() {
               </div>
 
               <div className="text-[#a8a892] text-xs font-serif italic">
-                Conscripts d'archives de{" "}
-                <strong className="text-[#c5a059] font-normal">
-                  Astra Militarum
-                </strong>
+                <span cclassName="text-[#a8a892] text-xs font-serif italic">
+                Archives :{" "}
+                </span>
+                <span className="text-[#c5a059] font-normal">
+                  {miniature?.army?.name}
+                </span>
               </div>
             </div>
           </div>
@@ -94,15 +108,15 @@ export default function MiniaturesPage() {
 
           <div className="space-y-1.5">
             <span className="text-[10px] uppercase font-serif tracking-widest text-[#c5a059] bg-[#c5a059]/10 px-2.5 py-0.5 border border-[#c5a059]/10">
-              Ligne
+              {miniature?.army.name}
             </span>
 
             <h1 className="text-2xl font-serif text-white tracking-wide">
-              Cadian Shock Troopers
+              {miniature?.name}
             </h1>
 
             <p className="text-xs text-[#888] font-sans leading-relaxed max-w-4xl pt-1">
-              Soldats disciplinés entraînés pour les pires conditions.
+              {miniature?.description}
             </p>
           </div>
         </div>
@@ -113,17 +127,18 @@ export default function MiniaturesPage() {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {stl.map((item) => (
             <div
+              key={item.id}
               className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] transition-all duration-300 flex flex-col justify-between overflow-hidden rounded-none relative"
-              id="stl-card-alt-1"
             >
               <div>
                 <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0b]">
                   <img
-                    alt="Alternative Sculpt - Cadian Shock Troopers (Gothic Proxy)"
+                    alt={item.name}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
-                    src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&h=450&q=80"
+                    src={`https://localhost:7292${item.imagePath}`}
                   />
 
                   <div className="absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-80"></div>
@@ -131,102 +146,27 @@ export default function MiniaturesPage() {
 
                 <div className="p-5 space-y-2">
                   <h3 className="text-base font-serif font-medium text-white tracking-tight leading-tight group-hover:text-[#c5a059] transition">
-                    Alternative Sculpt - Cadian Shock Troopers (Gothic Proxy)
+                    {item.name}
                   </h3>
 
                   <p className="text-xs text-[#888] font-sans leading-relaxed line-clamp-3">
-                    Un modèle 3D de substitution sculpté avec une précision
-                    chirurgicale pour représenter fidèlement vos figurines
-                    Cadian Shock Troopers sur les tables de jeu. Modèle
-                    optimisé pour l'impression 3D résine de haute précision.
+                    {item.description}
                   </p>
                 </div>
               </div>
 
               <div className="px-5 py-4 bg-[#0d0d0e]/60 border-t border-[#2a2a2a]/60 flex items-center justify-between gap-4">
                 <a
-                  href="https://cults3d.com/fr/recherche?q=Cadian%20Shock%20Troopers"
+                  href={item.stlUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-[10px] text-[#c5a059] hover:text-white transition uppercase font-sans font-bold tracking-wider"
                 >
                   Visiter le site STL
                 </a>
-
-                <div className="flex gap-2">
-                  <button
-                    className="p-1.5 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] hover:text-[#c5a059] rounded-none transition cursor-pointer text-[#666]"
-                    title="Modifier l'alternative"
-                  >
-                    Modifier
-                  </button>
-
-                  <button
-                    className="p-1.5 border border-[#2a2a2a] hover:border-red-900/50 bg-[#141416] hover:text-red-400 rounded-none transition cursor-pointer text-[#666]"
-                    title="Supprimer"
-                  >
-                    Supprimer
-                  </button>
-                </div>
               </div>
             </div>
-
-            <div
-              className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] transition-all duration-300 flex flex-col justify-between overflow-hidden rounded-none relative"
-              id="stl-card-alt-2"
-            >
-              <div>
-                <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0b]">
-                  <img
-                    alt="Prime Modular Kit for Cadian Shock Troopers"
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
-                    src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&h=450&q=80"
-                  />
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-80"></div>
-                </div>
-
-                <div className="p-5 space-y-2">
-                  <h3 className="text-base font-serif font-medium text-white tracking-tight leading-tight group-hover:text-[#c5a059] transition">
-                    Prime Modular Kit for Cadian Shock Troopers
-                  </h3>
-
-                  <p className="text-xs text-[#888] font-sans leading-relaxed line-clamp-3">
-                    Kit de pièces modulaires alternatives contenant plusieurs
-                    variantes d'armes, de têtes guerrières et de socles
-                    texturés pour personnaliser entièrement votre contingent.
-                  </p>
-                </div>
-              </div>
-
-              <div className="px-5 py-4 bg-[#0d0d0e]/60 border-t border-[#2a2a2a]/60 flex items-center justify-between gap-4">
-                <a
-                  href="https://www.myminifactory.com/search/?query=Cadian%20Shock%20Troopers"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[10px] text-[#c5a059] hover:text-white transition uppercase font-sans font-bold tracking-wider"
-                >
-                  Visiter le site STL
-                </a>
-
-                <div className="flex gap-2">
-                  <button
-                    className="p-1.5 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] hover:text-[#c5a059] rounded-none transition cursor-pointer text-[#666]"
-                    title="Modifier l'alternative"
-                  >
-                    Modifier
-                  </button>
-
-                  <button
-                    className="p-1.5 border border-[#2a2a2a] hover:border-red-900/50 bg-[#141416] hover:text-red-400 rounded-none transition cursor-pointer text-[#666]"
-                    title="Supprimer"
-                  >
-                    Supprimer
-                  </button>
-                </div>
-              </div>
-            </div>
+          ))}
           </div>
         </div>
       </div>
