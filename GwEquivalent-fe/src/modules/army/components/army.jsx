@@ -182,7 +182,8 @@ export default function ArmyPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {miniatures.map((miniature) => (
-            <div 
+            <button
+            onClick={() => navigate(`/miniatures`)}
             key={miniature.id}
             className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] transition-all duration-300 flex flex-col justify-between overflow-hidden relative rounded-none cursor-pointer">
               <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0b]">
@@ -214,7 +215,7 @@ export default function ArmyPage() {
                   </span>
                 </div>
               </div>
-            </div>
+            </button>
           ))}
           </div>
         </div>

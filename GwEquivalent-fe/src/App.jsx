@@ -1,6 +1,6 @@
 import { Routes, Route, Outlet } from "react-router-dom";
 import Hero from "./modules/home/components/Hero";
-import Navbar from "./modules/shared/componemnts/Navbar";
+import Navbar from "./modules/shared/components/Navbar";
 import UniversePage from "./modules/universe/components/UniversePage";
 
 function App() {

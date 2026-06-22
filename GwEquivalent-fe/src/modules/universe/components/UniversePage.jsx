@@ -71,7 +71,7 @@ export default function UniversePage() {
     <main className="max-w-6xl mx-auto px-6 py-12 relative z-10">
       <div className="border border-[#2a2a2a]/60 rounded-xl bg-[#141416] p-8 shadow-2xl">
         <span className="text-[9px] font-mono tracking-wider px-2 py-0.5 uppercase rounded border text-[#c5a059] border-[#c5a059]/20 bg-[#c5a059]/10">
-          {universe.tag}
+          {universe.universeName}
         </span>
 
         <h1 className="mt-6 text-4xl md:text-5xl font-serif font-light text-white">
