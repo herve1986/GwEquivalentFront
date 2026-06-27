@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { factionLabels } from "../../../constants/enums";
 
-export default function UniversePage() {
+export default function ArmiesPage() {
 
   const { universeId } = useParams();
   const navigate = useNavigate();

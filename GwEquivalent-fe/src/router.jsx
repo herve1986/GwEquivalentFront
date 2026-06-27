@@ -1,11 +1,11 @@
 import { createBrowserRouter } from "react-router-dom";
 import App from "./App";
 import Hero from "./modules/home/components/Hero";
-import UniversePage from "./modules/universe/components/UniversePage";
-import ArmyPage from "./modules/army/components/army";
+import ArmyPage from "./modules/armies/components/ArmiesPage";
+import MiniaturePage from "./modules/miniatures/components/miniature";
 import LoginPage from "./modules/auth/components/login";
-import MiniaturesPage from "./modules/miniature/components/miniature";
-
+import StlPage from "./modules/stls/components/stl";
+import ArmiesPage from "./modules/armies/components/ArmiesPage";
 
 export const router = createBrowserRouter([
   {
@@ -17,24 +17,28 @@ export const router = createBrowserRouter([
         element: <Hero />,
       },
       {
-        path: "hero",
-        element: <Hero type="hero" />,
+        path: "universes/:universeId/armies",
+        element: <ArmiesPage />,
       },
       {
-        path: "universes/:universeId",
-        element: <UniversePage />,
+        path: "hero",
+        element: <Hero type="hero" />,
       },
       {
         path: "army/:armyId",
         element: <ArmyPage />,
       },
       {
+        path: "miniature/:miniatureId",
+        element: <MiniaturePage />,
+      },
+      {
         path: "login",
         element: <LoginPage />,
       },
       {
-        path: "miniatures/:miniatureId",
-        element: <MiniaturesPage />,
+        path: "stl/:stlId",
+        element: <StlPage />,
       }
     ],
   },

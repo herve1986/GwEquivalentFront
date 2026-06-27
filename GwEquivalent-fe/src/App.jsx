@@ -1,7 +1,5 @@
-import { Routes, Route, Outlet } from "react-router-dom";
-import Hero from "./modules/home/components/Hero";
+import { Outlet } from "react-router-dom";
 import Navbar from "./modules/shared/components/Navbar";
-import UniversePage from "./modules/universe/components/UniversePage";
 
 function App() {
   return (
@@ -18,8 +16,6 @@ function App() {
 
       <Navbar />
       <Outlet />
-      
-      
     </div>
   );
 }
