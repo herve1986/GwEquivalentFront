@@ -40,7 +40,8 @@ export default function Hero() {
   }, []);
 
   const goToUniverse = (universeId) => {
-    navigate(`/universes/${universeId}`);
+  navigate(`/universes/${universeId}/armies`);
+  setUniversesOpen(false);
   };
 
   return (

@@ -1,11 +1,10 @@
 import { createBrowserRouter } from "react-router-dom";
 import App from "./App";
 import Hero from "./modules/home/components/Hero";
-import ArmyPage from "./modules/armies/components/ArmiesPage";
+import ArmiesPage from "./modules/armies/components/ArmiesPage";
 import MiniaturePage from "./modules/miniatures/components/miniature";
 import LoginPage from "./modules/auth/components/login";
 import StlPage from "./modules/stls/components/stl";
-import ArmiesPage from "./modules/armies/components/ArmiesPage";
 
 export const router = createBrowserRouter([
   {
@@ -25,11 +24,7 @@ export const router = createBrowserRouter([
         element: <Hero type="hero" />,
       },
       {
-        path: "army/:armyId",
-        element: <ArmyPage />,
-      },
-      {
-        path: "miniature/:miniatureId",
+        path: "armies/:armyId/miniatures",
         element: <MiniaturePage />,
       },
       {
@@ -37,7 +32,7 @@ export const router = createBrowserRouter([
         element: <LoginPage />,
       },
       {
-        path: "stl/:stlId",
+        path: "miniatures/:miniatureId/stls",
         element: <StlPage />,
       }
     ],

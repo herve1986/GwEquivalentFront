@@ -199,7 +199,7 @@ export default function ArmiesPage() {
         <button
           key={army.armyId}
           id={`faction-card-${army.armyId}`}
-          onClick={() => navigate(`/army/${army.armyId}`)}
+          onClick={() => navigate(`/armies/${army.armyId}/miniatures`)}
           className="group bg-[#141416] border border-[#2a2a2a] hover:border-[#c5a059] p-5 flex flex-col justify-between min-h-[250px] transition-all duration-300 rounded-none cursor-pointer relative"
         >
           <div className="w-8 h-1 bg-[#c5a059] mb-4 transition-all duration-300 group-hover:w-16"></div>

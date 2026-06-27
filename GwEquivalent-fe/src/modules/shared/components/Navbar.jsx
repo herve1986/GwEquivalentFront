@@ -42,8 +42,8 @@ export default function Navbar() {
   }, []);
 
   const goToUniverse = (universeId) => {
-    navigate(`/universes/${universeId}`);
-    setUniversesOpen(false);
+  navigate(`/universes/${universeId}/armies`);
+  setUniversesOpen(false);
   };
 
   const logout = () => {
@@ -114,7 +114,7 @@ export default function Navbar() {
                   <button
                     key={universe.universeId}
                     type="button"
-                    onClick={() => goToUniverse(universe.universeId/armies)}
+                    onClick={() => goToUniverse(universe.universeId)}
                     className="block w-full px-4 py-3 text-left text-xs font-sans uppercase tracking-widest text-[#c5a059] hover:bg-[#141416] hover:text-[#f5f0df] cursor-pointer"
                   >
                     {universe.universeName}
