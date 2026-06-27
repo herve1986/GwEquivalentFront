@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import AddStl from "./addStl";
+import UpdateStl from "./updateStl";
 
 export default function MiniaturesPage() {
   const [loading, setLoading] = useState(true);
@@ -9,8 +10,9 @@ export default function MiniaturesPage() {
   const [stl, setStl] = useState([]);
   const { miniatureId } = useParams();
   const [showAddStl, setShowAddStl] = useState(false);
+  const [showUpdateStl, setShowUpdateStl] = useState(false);
   const navigate = useNavigate();
-
+  const [selectedStl, setSelectedStl] = useState(null);
 
   useEffect(() => {
   async function loadData() {
@@ -139,6 +141,31 @@ export default function MiniaturesPage() {
             }}
           />
         )}
+        
+        {showUpdateStl && selectedStl && miniature && (
+          <UpdateStl
+            stl={selectedStl}
+            miniatureId={miniatureId}
+            miniatureName={miniature.name}
+            onClose={() => {
+              setShowUpdateStl(false);
+              setSelectedStl(null);
+            }}
+            onStlUpdated={(updatedStl) => {
+              setStl((currentStl) =>
+                currentStl.map((item) =>
+                  (item.stlId ?? item.id) === (updatedStl.stlId ?? updatedStl.id)
+                    ? updatedStl
+                    : item
+                )
+              );
+
+              setShowUpdateStl(false);
+              setSelectedStl(null);
+            }}
+          />
+        )}
+
         <div className="p-6 bg-[#141416] border border-[#2a2a2a] relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1.5 h-full bg-[#c5a059]"></div>
           <div className="space-y-1.5">
@@ -146,7 +173,7 @@ export default function MiniaturesPage() {
               {miniature?.army.name}
             </span>
 
-            <h1 className="text-2xl font-serif text-white tracking-wide">
+            <h1 className="mt-2 text-2xl font-serif text-white tracking-wide">
               {miniature?.name}
             </h1>
 
@@ -158,7 +185,7 @@ export default function MiniaturesPage() {
 
         <div className="space-y-4">
           <h2 className="font-serif text-xl italic text-[#a8a892] border-b border-[#2a2a2a] pb-2">
-            Alternatives &amp; Proxies STL Disponibles (2)
+            Alternatives &amp; Proxies STL Disponibles
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -201,6 +228,7 @@ export default function MiniaturesPage() {
                 </a>
                 <div className="flex gap-2">
                 <button
+                  onClick={() => {setShowUpdateStl(true); setSelectedStl(item);}}
                   className="p-1.5 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] hover:text-[#c5a059] rounded-none transition cursor-pointer text-[#666]"
                   title="Modifier l'alternative"
                 >
@@ -220,6 +248,7 @@ export default function MiniaturesPage() {
                     <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path>
                   </svg>
                 </button>
+               
 
                 <button
                   onClick={() => deleteStl(item.stlId ?? item.id)}

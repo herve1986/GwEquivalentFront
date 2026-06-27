@@ -11,6 +11,7 @@ export default function AddStl({
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
 
   function handleImageChange(event) {
     const file = event.target.files[0];
@@ -54,19 +55,19 @@ export default function AddStl({
     });
 
     if (!response.ok) {
-  throw new Error("Erreur lors de la création du lien STL");
+    throw new Error("Erreur lors de la création du lien STL");
     }
 
     const createdStl = await response.json();
 
     onStlCreated(createdStl);
-  } catch (error) {
-    console.error("Erreur lors de l'ajout du STL :", error);
-    alert("Une erreur est survenue lors de l'ajout du STL.");
-  } finally {
-    setIsSubmitting(false);
-  }
-}
+    } catch (error) {
+        console.error("Erreur lors de l'ajout du STL :", error);
+        alert("Une erreur est survenue lors de l'ajout du STL.");
+    } finally {
+        setIsSubmitting(false);
+    }
+    }
 
   return (
     <div className="p-6 bg-[#0c0c0d] border border-[#c5a059]/40 rounded-none relative animate-short-fade space-y-4">

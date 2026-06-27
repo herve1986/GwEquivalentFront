@@ -7,6 +7,7 @@ export default function ArmiesPage() {
   const { universeId } = useParams();
   const navigate = useNavigate();
   const [universe, setUniverse] = useState(null);
+  const [quote, setQuote] = useState(null);
   const [armies, setArmies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedFaction, setSelectedFaction] = useState(null);
@@ -27,6 +28,17 @@ export default function ArmiesPage() {
       );
 
       setUniverse(selectedUniverse);
+
+      if (selectedUniverse) {
+        const quoteResponse = await fetch(`https://localhost:7292/api/Quotes/${selectedUniverse.universeId}`);
+
+        if (quoteResponse.ok) {
+          const quoteData = await quoteResponse.json();
+          setQuote(quoteData);
+        } else {
+          setQuote(null);
+        }
+      }
 
       const armiesResponse = await fetch("https://localhost:7292/api/Armies");
       const armiesData = await armiesResponse.json();
@@ -70,10 +82,14 @@ export default function ArmiesPage() {
   return (
     <main className="max-w-6xl mx-auto px-6 py-12 relative z-10">
       <div className="border border-[#2a2a2a]/60 rounded-xl bg-[#141416] p-8 shadow-2xl">
-        <span className="text-[9px] font-mono tracking-wider px-2 py-0.5 uppercase rounded border text-[#c5a059] border-[#c5a059]/20 bg-[#c5a059]/10">
+        <span className="text-[9px] tracking-[0.25em] h-5 inline-flex items-center uppercase font-sans font-semibold px-2 py-0.5 rounded border text-[#c5a059] border-[#c5a059]/20 bg-[#c5a059]/10">
           {universe.universeName}
         </span>
-
+        {quote && (
+          <span className="hidden min-[900px]:inline-flex text-[9px] tracking-[0.25em] ml-4 h-5 items-center uppercase font-sans font-semibold px-2 py-0.5 rounded border text-sky-400 border-[#c5a059]/20 bg-[#c5a059]/10">
+            {quote.text} — {quote.author}
+          </span>
+        )}
         <h1 className="mt-6 text-4xl md:text-5xl font-serif font-light text-white">
           {universe.universeName}
         </h1>
