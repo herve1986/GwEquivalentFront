@@ -87,14 +87,6 @@ export default function Navbar() {
           <p className="text-xs text-[#a8a892]/80 font-mono">
             Index des plans d'impression 3D pour Warhammer
           </p>
-
-<p className="text-xs text-[#a8a892]/80 font-mono">
-            La guerre est l'hygiene de la galaxie - Alpharius
-          </p>
-
-
-
-
         </button>
 
         <div className="flex items-center gap-4">
