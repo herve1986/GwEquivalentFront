@@ -46,7 +46,7 @@ export default function UpdateStl({
       formData.append("MiniatureId", miniatureId);
 
       if (imageFile) {
-        formData.append("ImagePath", imageFile);
+        formData.append("Image", imageFile);
       }
 
       const stlId = stl.stlId ?? stl.id;
