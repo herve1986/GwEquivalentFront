@@ -222,7 +222,7 @@ export default function ArmiesPage() {
 
           <div className="space-y-3 flex-1">
             <div className="flex items-center justify-between">
-              <span className="text-[9px] font-sans text-[#666] leading-relaxed uppercase tracking-[0.2em] font-medium">
+              <span className="text-[11px] font-sans text-[#666] leading-relaxed uppercase tracking-[0.2em] font-medium">
                 {factionLabels[army.faction] ?? "Faction inconnue"}
               </span>
 
@@ -237,8 +237,8 @@ export default function ArmiesPage() {
             </p>
           </div>
 
-          <div className="pt-4 mt-4 border-t border-[#2a2a2a]/60 flex items-center justify-between text-[10px] text-[#555] font-sans uppercase tracking-[0.1em]">
-            <div>{army.specificities ?? 0} Spécificités</div>
+          <div className="pt-4 mt-4 border-t border-[#2a2a2a]/60 flex items-center justify-between text-[11px] text-[#666] font-sans uppercase tracking-[0.1em]">
+            <div>{army.countArmies ?? 0} Unités</div>
 
             <span className="text-[#c5a059] font-sans font-medium hover:text-white inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-300">
               Consulter →

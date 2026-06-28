@@ -148,7 +148,7 @@ export default function ArmyPage() {
                 Unités &amp; Figurines de Combat
               </h2>
 
-              <p className="text-xs text-[#666] font-sans">
+              <p className="text-xs text-[#999] font-sans">
                 Liste complète triée par ordre alphabétique. Cliquez sur une figurine pour voir ses alternatives STL d'impression 3D.
               </p>
             </div>
@@ -202,13 +202,16 @@ export default function ArmyPage() {
                     {miniature.name}
                   </h3>
 
-                  <p className="text-xs text-[#888] font-sans leading-relaxed line-clamp-3">
+                  <p className="text-xs text-[#999] font-sans leading-relaxed line-clamp-3">
                     {miniature.description ?? "Aucune description disponible"}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-[#2a2a2a]/60 flex items-center justify-between text-[10px] font-sans uppercase tracking-widest mt-4">
-                  <span className="text-[#666]">3D IMPRESSION</span>
+                  <span 
+                  className="text-[#999]">
+                   {miniature.countStls} IMPRESSION DISPONIBLE
+                  </span>
 
                   <span className="text-[#c5a059] font-medium group-hover:text-white group-hover:translate-x-1 transition-all duration-300">
                     Alternatives STL →
