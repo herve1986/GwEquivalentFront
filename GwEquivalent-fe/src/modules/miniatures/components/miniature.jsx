@@ -13,24 +13,24 @@ export default function ArmyPage() {
   const [miniatures, setMiniatures] = useState([]);
 
   useEffect(() => {
-  async function loadData() {
-    try {
-      setLoading(true);
+    async function loadData() {
+      try {
+        setLoading(true);
 
-      const armyResponse = await fetch(`https://localhost:7292/api/Armies/${armyId}`);
-      const armyData = await armyResponse.json();
-      setArmy(armyData);
+        const armyResponse = await fetch(`https://localhost:7292/api/Armies/${armyId}`);
+        const armyData = await armyResponse.json();
+        setArmy(armyData);
 
-      const miniaturesResponse = await fetch(`https://localhost:7292/api/Miniatures/${armyId}`);
-      const miniaturesData = await miniaturesResponse.json();
-      setMiniatures(miniaturesData);
-    } catch (error) {
-      console.error("Erreur lors du chargement des données :", error);
-    } finally {
-      setLoading(false);
+        const miniaturesResponse = await fetch(`https://localhost:7292/api/Miniatures/${armyId}`);
+        const miniaturesData = await miniaturesResponse.json();
+        setMiniatures(miniaturesData);
+      } catch (error) {
+        console.error("Erreur lors du chargement des données :", error);
+      } finally {
+        setLoading(false);
+      }
     }
-  }
-  loadData();
+    loadData();
   }, [armyId]);
 
    if (!army) {
