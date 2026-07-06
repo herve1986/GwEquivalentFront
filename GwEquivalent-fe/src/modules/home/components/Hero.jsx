@@ -97,17 +97,11 @@ export default function Hero() {
               </div>
 
               <div className="flex items-center justify-between md:justify-end gap-6 border-t md:border-t-0 border-[#2a2a2a]/40 pt-3 md:pt-0">
-                <div className="flex items-center gap-3">
-                  <span className="text-[9px] font-mono tracking-wider px-2 py-0.5 uppercase rounded border bg-[#c5a059]/10 text-[#c5a059] border-[#c5a059]/20">
-                    {universe.tag}
-                  </span>
-                </div>
-
                 <div
                   className="flex items-center gap-2 text-xs font-mono transition-transform duration-300 group-hover:translate-x-1"
                   style={{ color: "rgb(197, 160, 89)" }}
                 >
-                  <span className="text-[9px] tracking-widest uppercase font-sans font-bold hidden sm:inline">
+                  <span className="text-[12px] tracking-widest uppercase font-sans font-bold hidden sm:inline">
                     Explorer
                   </span>
 

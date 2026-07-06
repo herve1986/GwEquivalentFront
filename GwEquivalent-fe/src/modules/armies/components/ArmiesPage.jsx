@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { factionLabels } from "../../../constants/enums";
+import { factionColors } from "../../../constants/factionColor.Js";
 
 export default function ArmiesPage() {
   const { universeId } = useParams();
@@ -291,17 +292,20 @@ export default function ArmiesPage() {
                 className="group w-full p-5 text-left flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-[#c5a059] transition-all duration-300 cursor-pointer"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-8 h-1 bg-[#c5a059] mt-2 transition-all duration-300 group-hover:w-12"></div>
-
                   <div className="space-y-2">
-                    <span className="text-[11px] font-sans text-[#666] leading-relaxed uppercase tracking-[0.2em] font-medium">
-                      {factionLabels[army.faction] ?? "Faction inconnue"}
-                    </span>
+                   <div className="flex items-start gap-4">
+                      <h4 className="text-xl font-serif font-light text-[#e0e0d6] leading-tight group-hover:text-[#c5a059] transition duration-300">
+                        {army.name}
+                      </h4>
 
-                    <h4 className="text-xl font-serif font-light text-[#e0e0d6] leading-tight group-hover:text-[#c5a059] transition duration-300">
-                      {army.name}
-                    </h4>
-
+                      <span
+                        className={`mt-1 h-5 inline-flex items-center justify-center text-[9px] tracking-[0.25em] px-2 py-0.5 rounded border border-[#c5a059]/20 bg-[#c5a059]/10 font-sans font-semibold uppercase shrink-0 ${
+                          factionColors[army.faction] ?? factionColors.default
+                        }`}
+                      >
+                        {factionLabels[army.faction] ?? "Faction inconnue"}
+                      </span>
+                    </div>
                     <p className="text-xs font-sans text-[#888] leading-relaxed max-w-3xl">
                       {army.description}
                     </p>

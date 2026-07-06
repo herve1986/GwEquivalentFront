@@ -65,7 +65,7 @@ export default function MiniaturesPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2a2a2a] pb-6">
           <div className="flex items-center gap-4">
             <button className="flex items-center gap-2 px-4 py-2 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] text-[#a8a892] hover:text-[#e0e0d6] font-sans text-xs uppercase tracking-wider transition cursor-pointer"
-            onClick={() => navigate(`/armies/${miniature?.army?.id}/miniatures`)}
+            onClick={() => navigate(`/universes/${miniature?.army?.universe?.universeId}/armies`)}
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -84,7 +84,7 @@ export default function MiniaturesPage() {
                 <path d="M19 12H5"></path>
               </svg>
 
-              Retour aux figurines
+              Retour aux armées
             </button>
 
             <div className="space-y-0.5">
