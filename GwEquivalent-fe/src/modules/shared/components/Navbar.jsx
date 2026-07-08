@@ -131,7 +131,7 @@ export default function Navbar() {
               <div className="absolute right-0 mt-2 w-56 rounded-md border border-[#2a2a2a] bg-[#0a0a0b] shadow-xl z-50 overflow-hidden">
                 <button
                   type="button"
-                  
+                  onClick={() => navigate("/profil")}
                   className="block w-full px-4 py-3 text-left text-xs font-sans uppercase tracking-widest text-[#c5a059] hover:bg-[#141416] hover:text-[#f5f0df] cursor-pointer"
                 >
                   Profil
