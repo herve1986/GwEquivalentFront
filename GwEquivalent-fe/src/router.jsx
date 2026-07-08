@@ -5,6 +5,7 @@ import ArmiesPage from "./modules/armies/components/ArmiesPage";
 import MiniaturePage from "./modules/miniatures/components/miniature";
 import LoginPage from "./modules/auth/components/login";
 import StlPage from "./modules/stls/components/stl";
+import AdminPage from "./modules/admin/components/admin";
 
 export const router = createBrowserRouter([
   {
@@ -30,7 +31,11 @@ export const router = createBrowserRouter([
       {
         path: "miniatures/:miniatureId/stls",
         element: <StlPage />,
-      }
+      },
+      {
+        path: "admin",
+        element: <AdminPage/>,
+      },
     ],
   },
 ]);
