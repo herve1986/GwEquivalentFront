@@ -4,6 +4,7 @@ import UpdateArmy from "./updateArmy";
 import CreateArmy from "./createArmy";
 
 export default function Admin() {
+  const navigate = useNavigate();
   const [universes, setUniverses] = useState([]);
   const [armies, setArmies] = useState([]);
   const [selectedFaction, setSelectedFaction] = useState(null);
@@ -94,7 +95,10 @@ export default function Admin() {
     <div className="space-y-8 animate-fade-in text-[#e0e0d6] font-sans">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2a2a2a] pb-6">
         <div className="flex items-center gap-4 mt-5">
-          <button className="flex items-center gap-2 px-4 py-2 ml-3 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] text-[#a8a892] hover:text-[#e0e0d6] text-xs uppercase tracking-wider transition cursor-pointer">
+          <button 
+          onClick={() => navigate("/")}
+          className="flex items-center gap-2 px-4 py-2 ml-3 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] text-[#a8a892] hover:text-[#e0e0d6] text-xs uppercase tracking-wider transition cursor-pointer"
+          >
             &larr; Quitter le Portail Admin
           </button>
           <div className="space-y-0.5">
