@@ -134,7 +134,10 @@ export default function Admin() {
               <button
                 type="button"
                 className=" border border-[#c5a059] text-[#c5a059] bg-[#c5a059]/5 hover:bg-[#c5a059]/20 transition cursor-pointer"
-                onClick={()=> {setShowCreateArmy(true)}}
+                onClick={()=> {
+                  setSelectedArmy(false);
+                  setShowCreateArmy(true);
+                }}
                 title="Cr&eacute;er une nouvelle arm&eacute;e / faction"
               >
                 <svg
@@ -252,7 +255,10 @@ export default function Admin() {
                           return (
                             <div
                               key={armyId}
-                              onClick={() => setSelectedArmy(army)}
+                              onClick={() => {
+                                setSelectedArmy(army);
+                                setShowCreateArmy(false);
+                              }}
                               className={`p-3 border flex items-center justify-between gap-3 cursor-pointer transition ${
                                 selectedArmy?.armyId === armyId
                                   ? "border-[#c5a059] bg-[#c5a059]/5"
@@ -292,7 +298,18 @@ export default function Admin() {
           </div>
         </div>
         {showCreateArmy ? (
-          <CreateArmy onCancel={() => setShowCreateArmy(false)} />
+          <CreateArmy
+            universes={universes}
+            onCancel={() => setShowCreateArmy(false)}
+            onArmyCreated={async () => {
+              const armiesResponse = await fetch("https://localhost:7292/api/Armies");
+              const armiesData = await armiesResponse.json();
+
+              setArmies(armiesData);
+              setSelectedArmy(null);
+              setShowCreateArmy(false);
+            }}
+          />
         ) : (
           <UpdateArmy 
             selectedArmy={selectedArmy}

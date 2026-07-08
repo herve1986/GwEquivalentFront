@@ -87,6 +87,24 @@ export default function UpdateArmy({ selectedArmy, universes, onArmyUpdated }) {
       setIsUpdating(false);
     }
   }
+  
+    if (!selectedArmy) {
+        return (
+        <div className="lg:col-span-8 space-y-6">
+        <div className="p-6 bg-[#141416] border border-[#2a2a2a] relative">
+        <div className="absolute top-0 left-0 w-1 h-full bg-[#c5a059]"></div>
+
+        <h3 className="font-serif text-lg text-[#e0e0d6]">
+            Data non archivées
+        </h3>
+
+        <p className="text-xs text-[#888] mt-2">
+            Sélectionne une armée dans la liste pour afficher ses informations.
+        </p>
+        </div>
+        </div>
+        );
+    }
 
   return (
     <div className="lg:col-span-8 space-y-6">
