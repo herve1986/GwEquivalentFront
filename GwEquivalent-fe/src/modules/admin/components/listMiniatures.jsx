@@ -1,94 +1,127 @@
-import { useEffect, useState } from "react";
-
+import { useCallback, useEffect, useState } from "react";
+import UpdateMiniature from "./updateMiniature";
+import CreateMiniature from "./addMiniatures";
 
 export default function ListMiniatures({ selectedArmy }) {
   const [miniatures, setMiniatures] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const [showUpdateMiniature, setShowUpdateMiniature] = useState(false);
+  const [showCreateMiniature, setShowCreateMiniature] = useState(false);
+
+  const [selectedMiniature, setSelectedMiniature] = useState(null);
+
   const armyId = selectedArmy?.armyId ?? selectedArmy?.id;
 
-  useEffect(() => {
-    async function loadMiniatures() {
-      if (!armyId) {
-        setMiniatures([]);
-        return;
-      }
-
-      try {
-        setIsLoading(true);
-        setError("");
-
-        const response = await fetch(`https://localhost:7292/api/Miniatures/${armyId}`);
-
-        if (!response.ok) {
-          throw new Error("Erreur lors du chargement des figurines");
-        }
-
-        const responseData = await response.json();
-
-        setMiniatures(
-          Array.isArray(responseData) ? responseData : []
-        );
-      } catch (loadError) {
-        console.error(
-          "Erreur lors du chargement des figurines :",
-          loadError
-        );
-
-        setError(
-          "Impossible de charger les figurines de cette armée."
-        );
-
-        setMiniatures([]);
-      } finally {
-        setIsLoading(false);
-      }
+  const loadMiniatures = useCallback(async () => {
+    if (!armyId) {
+      setMiniatures([]);
+      return;
     }
 
-    loadMiniatures();
+    try {
+      setIsLoading(true);
+      setError("");
+
+      const response = await fetch(
+        `https://localhost:7292/api/Miniatures/${armyId}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Erreur lors du chargement des figurines");
+      }
+
+      const responseData = await response.json();
+
+      setMiniatures(
+        Array.isArray(responseData) ? responseData : []
+      );
+    } catch (loadError) {
+      console.error(
+        "Erreur lors du chargement des figurines :",
+        loadError
+      );
+
+      setError(
+        "Impossible de charger les figurines de cette armée."
+      );
+
+      setMiniatures([]);
+    } finally {
+      setIsLoading(false);
+    }
   }, [armyId]);
 
+  useEffect(() => {
+    loadMiniatures();
+  }, [loadMiniatures]);
+
   const handleCreate = () => {
-    console.log(
-      "Créer une figurine pour l'armée :",
-      selectedArmy
-    );
+    setShowCreateMiniature(true);
+    setShowUpdateMiniature(false);
+    setSelectedMiniature(null);
   };
 
   const handleEdit = (miniature) => {
-    console.log("Modifier :", miniature);
+    setSelectedMiniature(miniature);
+    setShowUpdateMiniature(true);
+    setShowCreateMiniature(false);
   };
 
-  async function DeleteMiniature(miniatureId, miniatureName){
+  const handleMiniatureCreated = async () => {
+    await loadMiniatures();
+    setShowCreateMiniature(false);
+  };
+
+  const handleMiniatureUpdated = async () => {
+    await loadMiniatures();
+    setShowUpdateMiniature(false);
+    setSelectedMiniature(null);
+  };
+
+  async function deleteMiniature(miniatureId, miniatureName) {
     const confirmed = window.confirm(
-      `Voulez-vous vraiment supprimer l'armée "${miniatureName}" ?`
+      `Voulez-vous vraiment supprimer la figurine "${miniatureName}" ?`
     );
+
     if (!confirmed) {
       return;
     }
 
-    try{
-      const reponse = await fetch(
+    try {
+      const response = await fetch(
         `https://localhost:7292/api/Miniatures/${miniatureId}`,
-      {
-        method: "DELETE"
-      });
-
-      if (!reponse.ok) {
-          throw new Error("Erreur lors du chargement des figurines");
+        {
+          method: "DELETE",
         }
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          "Erreur lors de la suppression de la figurine"
+        );
+      }
 
       setMiniatures((currentMiniatures) =>
-        currentMiniatures.filter(
-          (miniature) =>
-            (miniature.miniatureId ?? miniature.id) !== miniatureId
-        )
+        currentMiniatures.filter((miniature) => {
+          const currentId =
+            miniature.miniatureId ?? miniature.id;
+
+          return currentId !== miniatureId;
+        })
       );
-      alert("Figurine supprimée avec succès")
-    }
-    catch(error){
-      console.error("Erreur lors de la suppression :", error);
+
+      alert("Figurine supprimée avec succès.");
+    } catch (deleteError) {
+      console.error(
+        "Erreur lors de la suppression :",
+        deleteError
+      );
+
+      setError(
+        "Impossible de supprimer cette figurine."
+      );
     }
   }
 
@@ -104,6 +137,25 @@ export default function ListMiniatures({ selectedArmy }) {
           Créer une figurine
         </button>
       </div>
+
+      {showCreateMiniature && (
+        <CreateMiniature
+          armyId={armyId}
+          onCancel={() => setShowCreateMiniature(false)}
+          onMiniatureCreate={handleMiniatureCreated}
+        />
+      )}
+
+      {showUpdateMiniature && selectedMiniature && (
+        <UpdateMiniature
+          miniature={selectedMiniature}
+          onCancel={() => {
+            setShowUpdateMiniature(false);
+            setSelectedMiniature(null);
+          }}
+          onMiniatureUpdate={handleMiniatureUpdated}
+        />
+      )}
 
       <div className="space-y-4 border border-[#2a2a2a] bg-[#141416] p-6">
         <div className="border-b border-[#2a2a2a]/60 pb-2">
@@ -175,7 +227,12 @@ export default function ListMiniatures({ selectedArmy }) {
                       type="button"
                       title="Supprimer"
                       aria-label={`Supprimer ${miniatureName}`}
-                      onClick={() => DeleteMiniature(miniatureId, miniatureName)}
+                      onClick={() =>
+                        deleteMiniature(
+                          miniatureId,
+                          miniatureName
+                        )
+                      }
                       className="border border-[#2a2a2a] bg-[#0a0a0b] px-2 py-1 text-sm text-[#666] transition hover:border-red-600/50 hover:text-red-400"
                     >
                       ×
