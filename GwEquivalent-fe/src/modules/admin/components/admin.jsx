@@ -14,6 +14,7 @@ export default function Admin() {
   const [showCreateArmy, setShowCreateArmy] = useState(false);
   
 
+  
   useEffect(() => {
   async function loadData() {
     try {
