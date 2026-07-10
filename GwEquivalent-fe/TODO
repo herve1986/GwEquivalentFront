@@ -1,1 +1,3 @@
-// Recherche de miniature
+// Le delete d'une miniature ne delete pas l'image dans le dossier Images
+// Verifier si le delete Army delete l'image dans le dossiers correspondant
+// Dans le update miniature les champs ne sont pas de la même taille
