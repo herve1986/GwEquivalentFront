@@ -12,7 +12,7 @@ export default function Admin() {
   const [openUniverseIds, setOpenUniverseIds] = useState(new Set());
   const [selectedArmy, setSelectedArmy] = useState(null);
   const [showCreateArmy, setShowCreateArmy] = useState(false);
-
+  
 
   useEffect(() => {
   async function loadData() {
