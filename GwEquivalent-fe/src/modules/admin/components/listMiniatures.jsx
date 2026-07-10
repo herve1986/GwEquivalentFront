@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import UpdateMiniature from "./updateMiniature";
 import CreateMiniature from "./addMiniatures";
 
-export default function ListMiniatures({ selectedArmy }) {
+export default function ListMiniatures({ selectedArmy, onMiniaturesChanged }) {
   const [miniatures, setMiniatures] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -112,6 +112,8 @@ export default function ListMiniatures({ selectedArmy }) {
         })
       );
 
+      await onMiniaturesChanged?.();
+
       alert("Figurine supprimée avec succès.");
     } catch (deleteError) {
       console.error(
@@ -141,8 +143,15 @@ export default function ListMiniatures({ selectedArmy }) {
       {showCreateMiniature && (
         <CreateMiniature
           armyId={armyId}
-          onCancel={() => setShowCreateMiniature(false)}
-          onMiniatureCreate={handleMiniatureCreated}
+          onCancel={() => {
+            setShowCreateMiniature(false);
+          }}
+          onMiniatureCreate={async () => {
+            await loadMiniatures();
+            await onMiniaturesChanged?.();
+
+            setShowCreateMiniature(false);
+          }}
         />
       )}
 

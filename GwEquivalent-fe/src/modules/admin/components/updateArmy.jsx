@@ -6,6 +6,7 @@ export default function UpdateArmy({
   selectedArmy,
   universes,
   onArmyUpdated,
+  onMiniaturesChanged,
 }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -148,7 +149,10 @@ export default function UpdateArmy({
         </button>
       </div>
       {showMiniatures ? (
-        <ListMiniatures selectedArmy={selectedArmy} />
+        <ListMiniatures
+          selectedArmy={selectedArmy}
+          onMiniaturesChanged={onMiniaturesChanged}
+        />
       ) : (
         <div className="relative border border-[#2a2a2a] bg-[#141416] p-6">
           <div className="absolute left-0 top-0 h-full w-1 bg-[#c5a059]" />

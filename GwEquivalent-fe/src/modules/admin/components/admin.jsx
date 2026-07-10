@@ -12,26 +12,67 @@ export default function Admin() {
   const [openUniverseIds, setOpenUniverseIds] = useState(new Set());
   const [selectedArmy, setSelectedArmy] = useState(null);
   const [showCreateArmy, setShowCreateArmy] = useState(false);
-  
 
   
-  useEffect(() => {
-  async function loadData() {
-    try {
-      const universesResponse = await fetch("https://localhost:7292/api/Universes");
-      const universesData = await universesResponse.json();
+  const loadArmies = async () => {
+  try {
+    const armiesResponse = await fetch(
+      "https://localhost:7292/api/Armies"
+    );
 
-      const armiesResponse = await fetch("https://localhost:7292/api/Armies");
-      const armiesData = await armiesResponse.json();
-
-      setUniverses(universesData);
-      setArmies(armiesData);
-    } catch (error) {
-      console.error("Erreur lors du chargement des données admin :", error);
+    if (!armiesResponse.ok) {
+      throw new Error("Erreur lors du chargement des armées");
     }
-  }
 
-  loadData();
+    const armiesData = await armiesResponse.json();
+
+    setArmies(Array.isArray(armiesData) ? armiesData : []);
+
+    setSelectedArmy((currentSelectedArmy) => {
+      if (!currentSelectedArmy) {
+        return null;
+      }
+
+      const selectedArmyId =
+        currentSelectedArmy.armyId ??
+        currentSelectedArmy.id;
+
+      return (
+        armiesData.find(
+          (army) =>
+            (army.armyId ?? army.id) === selectedArmyId
+        ) ?? currentSelectedArmy
+      );
+    });
+    } catch (error) {
+      console.error(
+        "Erreur lors du chargement des armées :",
+        error
+      );
+    }};
+
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const universesResponse = await fetch(
+          "https://localhost:7292/api/Universes"
+        );
+
+        const universesData =
+          await universesResponse.json();
+
+        setUniverses(universesData);
+
+        await loadArmies();
+      } catch (error) {
+        console.error(
+          "Erreur lors du chargement des données admin :",
+          error
+        );
+      }
+    }
+
+    loadData();
   }, []);
 
   function toggleUniverse(universeId) {
@@ -316,20 +357,22 @@ export default function Admin() {
             }}
           />
         ) : (
-          <UpdateArmy 
+         <UpdateArmy
             selectedArmy={selectedArmy}
             universes={universes}
             onArmyUpdated={(updatedArmy) => {
-            setArmies((currentArmies) =>
-              currentArmies.map((army) =>
-                (army.armyId ?? army.id) === (updatedArmy.armyId ?? updatedArmy.id)
-                  ? updatedArmy
-                  : army
-              )
-            );
+              setArmies((currentArmies) =>
+                currentArmies.map((army) =>
+                  (army.armyId ?? army.id) ===
+                  (updatedArmy.armyId ?? updatedArmy.id)
+                    ? updatedArmy
+                    : army
+                )
+              );
 
-            setSelectedArmy(updatedArmy);
+              setSelectedArmy(updatedArmy);
             }}
+            onMiniaturesChanged={loadArmies}
           />
         )}
       </div>
