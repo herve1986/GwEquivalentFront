@@ -1,12 +1,54 @@
-import { Pen, Plus, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
 
-const figurines = [
-  "Lieutenant en Armure Phobos",
-  "Intercessors Primaris",
-  "Dreadnought Redemptor",
-];
 
 export default function ListMiniatures({ selectedArmy }) {
+  const [miniatures, setMiniatures] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const armyId = selectedArmy?.armyId ?? selectedArmy?.id;
+
+  useEffect(() => {
+    async function loadMiniatures() {
+      if (!armyId) {
+        setMiniatures([]);
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+        setError("");
+
+        const response = await fetch(`https://localhost:7292/api/Miniatures/${armyId}`);
+
+        if (!response.ok) {
+          throw new Error("Erreur lors du chargement des figurines");
+        }
+
+        const responseData = await response.json();
+
+        setMiniatures(
+          Array.isArray(responseData) ? responseData : []
+        );
+      } catch (loadError) {
+        console.error(
+          "Erreur lors du chargement des figurines :",
+          loadError
+        );
+
+        setError(
+          "Impossible de charger les figurines de cette armée."
+        );
+
+        setMiniatures([]);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    loadMiniatures();
+  }, [armyId]);
+
   const handleCreate = () => {
     console.log(
       "Créer une figurine pour l'armée :",
@@ -14,25 +56,52 @@ export default function ListMiniatures({ selectedArmy }) {
     );
   };
 
-  const handleEdit = (figurine) => {
-    console.log("Modifier :", figurine);
+  const handleEdit = (miniature) => {
+    console.log("Modifier :", miniature);
   };
 
-  const handleDelete = (figurine) => {
-    console.log("Supprimer :", figurine);
-  };
+  async function DeleteMiniature(miniatureId, miniatureName){
+    const confirmed = window.confirm(
+      `Voulez-vous vraiment supprimer l'armée "${miniatureName}" ?`
+    );
+    if (!confirmed) {
+      return;
+    }
+
+    try{
+      const reponse = await fetch(
+        `https://localhost:7292/api/Miniatures/${miniatureId}`,
+      {
+        method: "DELETE"
+      });
+
+      if (!reponse.ok) {
+          throw new Error("Erreur lors du chargement des figurines");
+        }
+
+      setMiniatures((currentMiniatures) =>
+        currentMiniatures.filter(
+          (miniature) =>
+            (miniature.miniatureId ?? miniature.id) !== miniatureId
+        )
+      );
+      alert("Figurine supprimée avec succès")
+    }
+    catch(error){
+      console.error("Erreur lors de la suppression :", error);
+    }
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
+      <div className="flex justify-start">
         <button
           type="button"
           onClick={handleCreate}
-          className="flex cursor-pointer items-center gap-1 bg-[#c5a059] px-4 py-1.5 font-serif text-xs font-bold uppercase text-black transition hover:bg-[#b08b47]"
+          className="flex cursor-pointer items-center gap-2 bg-[#c5a059] px-4 py-1.5 font-serif text-xs font-bold uppercase text-black transition hover:bg-[#b08b47]"
         >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-
-          Créer une Figurine
+          <span aria-hidden="true">+</span>
+          Créer une figurine
         </button>
       </div>
 
@@ -43,51 +112,80 @@ export default function ListMiniatures({ selectedArmy }) {
             <span className="text-[#c5a059]">
               {selectedArmy?.name ?? "Armée inconnue"}
             </span>{" "}
-            ({figurines.length})
+            ({miniatures.length})
           </h4>
 
           <p className="text-[10px] text-[#666]">
-            Cliquez sur les figurines ci-dessous pour modifier leur profil
-            tactique ou les supprimer.
+            Cliquez sur une figurine ci-dessous pour la modifier ou la supprimer.
           </p>
         </div>
 
-        <div className="divide-y divide-[#2a2a2a]/40 font-sans text-xs">
-          {figurines.map((figurine) => (
-            <div
-              key={figurine}
-              className="group flex items-center justify-between gap-4 py-2.5"
-            >
-              <div className="min-w-0 flex-1">
-                <span className="font-serif text-sm text-[#e0e0d6] transition group-hover:text-[#c5a059]">
-                  {figurine}
-                </span>
-              </div>
+        {isLoading && (
+          <p className="py-4 text-center text-xs text-[#888]">
+            Chargement des figurines...
+          </p>
+        )}
 
-              <div className="flex shrink-0 gap-2">
-                <button
-                  type="button"
-                  title="Modifier"
-                  aria-label={`Modifier ${figurine}`}
-                  onClick={() => handleEdit(figurine)}
-                  className="border border-[#2a2a2a] bg-[#0a0a0b] p-1.5 text-[#666] transition hover:border-[#c5a059] hover:text-[#c5a059]"
-                >
-                  <Pen className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
+        {!isLoading && error && (
+          <p className="py-4 text-center text-xs text-red-400">
+            {error}
+          </p>
+        )}
 
-                <button
-                  type="button"
-                  title="Supprimer"
-                  aria-label={`Supprimer ${figurine}`}
-                  onClick={() => handleDelete(figurine)}
-                  className="border border-[#2a2a2a] bg-[#0a0a0b] p-1.5 text-[#666] transition hover:border-red-600/50 hover:text-red-400"
+        {!isLoading && !error && miniatures.length === 0 && (
+          <p className="py-4 text-center text-xs text-[#888]">
+            Aucune figurine trouvée pour cette armée.
+          </p>
+        )}
+
+        {!isLoading && !error && miniatures.length > 0 && (
+          <div className="divide-y divide-[#2a2a2a]/40 font-sans text-xs">
+            {miniatures.map((miniature) => {
+              const miniatureId =
+                miniature.miniatureId ?? miniature.id;
+
+              const miniatureName =
+                miniature.name ??
+                miniature.miniatureName ??
+                "Figurine sans nom";
+
+              return (
+                <div
+                  key={miniatureId}
+                  className="group flex items-center justify-between gap-4 py-2.5"
                 >
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="font-serif text-sm text-[#e0e0d6] transition group-hover:text-[#c5a059]">
+                      {miniatureName}
+                    </span>
+                  </div>
+
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      type="button"
+                      title="Modifier"
+                      aria-label={`Modifier ${miniatureName}`}
+                      onClick={() => handleEdit(miniature)}
+                      className="border border-[#2a2a2a] bg-[#0a0a0b] px-2 py-1 text-sm text-[#666] transition hover:border-[#c5a059] hover:text-[#c5a059]"
+                    >
+                      ✎
+                    </button>
+
+                    <button
+                      type="button"
+                      title="Supprimer"
+                      aria-label={`Supprimer ${miniatureName}`}
+                      onClick={() => DeleteMiniature(miniatureId, miniatureName)}
+                      className="border border-[#2a2a2a] bg-[#0a0a0b] px-2 py-1 text-sm text-[#666] transition hover:border-red-600/50 hover:text-red-400"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
