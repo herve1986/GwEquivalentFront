@@ -1,40 +1,84 @@
-import { useEffect, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
 
 const API_URL = "https://localhost:7292";
+const USER_API_URL = `${API_URL}/api/User`;
 
 export default function Profil() {
   const navigate = useNavigate();
+  const avatarInputRef = useRef(null);
+
+  const userId = localStorage.getItem("userId");
 
   const [formData, setFormData] = useState({
     username: "",
   });
 
-  const [currentAvatar, setCurrentAvatar] = useState("");
-  const [avatarFile, setAvatarFile] = useState(null);
-  const [avatarPreview, setAvatarPreview] = useState("");
+  const [currentAvatar, setCurrentAvatar] =
+    useState("");
 
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [avatarFile, setAvatarFile] =
+    useState(null);
+
+  const [avatarPreview, setAvatarPreview] =
+    useState("");
+
+  const [avatarVersion, setAvatarVersion] =
+    useState(Date.now());
+
+  const [avatarError, setAvatarError] =
+    useState(false);
+
+  const [isLoading, setIsLoading] =
+    useState(true);
+
+  const [isSubmitting, setIsSubmitting] =
+    useState(false);
 
   const [error, setError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
 
-  /*
-    À remplacer par l'identifiant réel de l'utilisateur connecté.
+  const [successMessage, setSuccessMessage] =
+    useState("");
 
-    Par exemple :
-    const userId = user.id;
+  const getAvatarUrl = (avatar) => {
+    if (!avatar) {
+      return "";
+    }
 
-    ou :
-    const userId = localStorage.getItem("userId");
-  */
-  const userId = localStorage.getItem("userId");
+    if (avatar.startsWith("blob:")) {
+      return avatar;
+    }
+
+    const separator = avatar.includes("?")
+      ? "&"
+      : "?";
+
+    if (
+      avatar.startsWith("http://") ||
+      avatar.startsWith("https://")
+    ) {
+      return `${avatar}${separator}v=${avatarVersion}`;
+    }
+
+    const normalizedPath = avatar.replace(
+      /^\/+/,
+      ""
+    );
+
+    return `${API_URL}/${normalizedPath}${separator}v=${avatarVersion}`;
+  };
 
   useEffect(() => {
     async function loadProfile() {
       if (!userId) {
-        setError("Utilisateur introuvable.");
+        setError(
+          "Identifiant utilisateur introuvable. Veuillez vous reconnecter."
+        );
+
         setIsLoading(false);
         return;
       }
@@ -43,30 +87,106 @@ export default function Profil() {
         setIsLoading(true);
         setError("");
 
+        const token =
+          localStorage.getItem("token");
+
         const response = await fetch(
-          `${API_URL}/api/Users/${userId}`
+          `${USER_API_URL}/${userId}`,
+          {
+            method: "GET",
+            headers: {
+              Accept: "application/json",
+
+              ...(token
+                ? {
+                    Authorization: `Bearer ${token}`,
+                  }
+                : {}),
+            },
+          }
         );
 
         if (!response.ok) {
+          const responseText =
+            await response.text();
+
           throw new Error(
-            "Erreur lors du chargement du profil."
+            responseText ||
+              `Erreur HTTP ${response.status}`
           );
         }
 
         const userData = await response.json();
 
+        const username =
+          userData.userName ??
+          userData.username ??
+          localStorage.getItem("username") ??
+          "";
+
+        const avatar =
+          userData.avatar ??
+          userData.avatarPath ??
+          userData.avatarUrl ??
+          localStorage.getItem("avatar") ??
+          "";
+
         setFormData({
-          username: userData.username ?? "",
+          username,
         });
 
-        setCurrentAvatar(userData.avatar ?? "");
+        setCurrentAvatar(avatar);
+        setAvatarVersion(Date.now());
+        setAvatarError(false);
+
+        if (username) {
+          localStorage.setItem(
+            "username",
+            username
+          );
+        } else {
+          localStorage.removeItem("username");
+        }
+
+        if (avatar) {
+          localStorage.setItem(
+            "avatar",
+            avatar
+          );
+        } else {
+          localStorage.removeItem("avatar");
+        }
       } catch (loadError) {
         console.error(
           "Erreur lors du chargement du profil :",
           loadError
         );
 
-        setError("Impossible de charger votre profil.");
+        /*
+         * Si le GET échoue, on utilise les données
+         * enregistrées pendant la connexion.
+         */
+        const storedUsername =
+          localStorage.getItem("username") ?? "";
+
+        const storedAvatar =
+          localStorage.getItem("avatar") ?? "";
+
+        setFormData({
+          username: storedUsername,
+        });
+
+        setCurrentAvatar(storedAvatar);
+        setAvatarVersion(Date.now());
+        setAvatarError(false);
+
+        if (!storedUsername) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Impossible de charger le profil."
+          );
+        }
       } finally {
         setIsLoading(false);
       }
@@ -83,6 +203,12 @@ export default function Profil() {
     };
   }, [avatarPreview]);
 
+  const currentAvatarUrl =
+    getAvatarUrl(currentAvatar);
+
+  const displayedAvatar =
+    avatarPreview || currentAvatarUrl;
+
   const handleUsernameChange = (event) => {
     setFormData({
       username: event.target.value,
@@ -93,10 +219,12 @@ export default function Profil() {
   };
 
   const handleAvatarChange = (event) => {
-    const file = event.target.files?.[0] ?? null;
+    const file =
+      event.target.files?.[0] ?? null;
 
     setError("");
     setSuccessMessage("");
+    setAvatarError(false);
 
     if (!file) {
       setAvatarFile(null);
@@ -118,17 +246,21 @@ export default function Profil() {
       event.target.value = "";
       setAvatarFile(null);
       setAvatarPreview("");
+
       return;
     }
 
     const maximumSize = 5 * 1024 * 1024;
 
     if (file.size > maximumSize) {
-      setError("L’avatar ne doit pas dépasser 5 Mo.");
+      setError(
+        "L’avatar ne doit pas dépasser 5 Mo."
+      );
 
       event.target.value = "";
       setAvatarFile(null);
       setAvatarPreview("");
+
       return;
     }
 
@@ -137,48 +269,57 @@ export default function Profil() {
     }
 
     setAvatarFile(file);
-    setAvatarPreview(URL.createObjectURL(file));
+
+    setAvatarPreview(
+      URL.createObjectURL(file)
+    );
   };
 
-  const currentAvatarUrl = currentAvatar
-    ? currentAvatar.startsWith("http")
-      ? currentAvatar
-      : `${API_URL}${currentAvatar}`
-    : "";
+  const removeNewAvatar = () => {
+    if (avatarPreview) {
+      URL.revokeObjectURL(avatarPreview);
+    }
 
-  const displayedAvatar =
-    avatarPreview || currentAvatarUrl;
+    setAvatarFile(null);
+    setAvatarPreview("");
+    setAvatarError(false);
+
+    if (avatarInputRef.current) {
+      avatarInputRef.current.value = "";
+    }
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!userId) {
-      setError("Utilisateur introuvable.");
+      setError(
+        "Identifiant utilisateur introuvable. Veuillez vous reconnecter."
+      );
+
       return;
     }
 
-    if (!formData.username.trim()) {
+    const trimmedUsername =
+      formData.username.trim();
+
+    if (!trimmedUsername) {
       setError("Le pseudo est obligatoire.");
       return;
     }
 
     const profileData = new FormData();
 
-    /*
-      Ces noms doivent correspondre exactement aux
-      propriétés attendues par ton endpoint.
-    */
     profileData.append(
       "Username",
-      formData.username.trim()
+      trimmedUsername
     );
 
-    /*
-      L'avatar est envoyé uniquement si l'utilisateur
-      sélectionne une nouvelle image.
-    */
     if (avatarFile) {
-      profileData.append("Avatar", avatarFile);
+      profileData.append(
+        "Avatar",
+        avatarFile
+      );
     }
 
     try {
@@ -186,52 +327,151 @@ export default function Profil() {
       setError("");
       setSuccessMessage("");
 
+      const token =
+        localStorage.getItem("token");
+
       const response = await fetch(
-        `${API_URL}/api/Users/${userId}`,
+        `${USER_API_URL}/${userId}`,
         {
           method: "PUT",
+          headers: {
+            ...(token
+              ? {
+                  Authorization: `Bearer ${token}`,
+                }
+              : {}),
+          },
           body: profileData,
         }
       );
 
       if (!response.ok) {
-        const responseText = await response.text();
+        const responseText =
+          await response.text();
 
         throw new Error(
           responseText ||
-            "Erreur lors de la modification du profil."
+            `Erreur HTTP ${response.status}`
         );
       }
 
       const contentType =
-        response.headers.get("content-type") ?? "";
+        response.headers.get(
+          "content-type"
+        ) ?? "";
 
       let updatedUser = null;
 
-      if (contentType.includes("application/json")) {
+      if (
+        contentType.includes(
+          "application/json"
+        )
+      ) {
         updatedUser = await response.json();
       }
 
-      if (updatedUser) {
-        setFormData({
-          username:
-            updatedUser.username ??
-            formData.username.trim(),
-        });
+      const updatedUsername =
+        updatedUser?.userName ??
+        updatedUser?.username ??
+        trimmedUsername;
 
-        setCurrentAvatar(
-          updatedUser.avatar ?? currentAvatar
+      /*
+       * Le backend doit idéalement renvoyer le nouveau
+       * chemin de l’avatar dans la réponse du PUT.
+       */
+      let updatedAvatar =
+        updatedUser?.avatar ??
+        updatedUser?.avatarPath ??
+        updatedUser?.avatarUrl ??
+        currentAvatar;
+
+      /*
+       * Si le backend ne retourne pas de JSON,
+       * on recharge le profil après la modification.
+       */
+      if (!updatedUser) {
+        try {
+          const reloadResponse = await fetch(
+            `${USER_API_URL}/${userId}`,
+            {
+              method: "GET",
+              headers: {
+                Accept: "application/json",
+
+                ...(token
+                  ? {
+                      Authorization: `Bearer ${token}`,
+                    }
+                  : {}),
+              },
+            }
+          );
+
+          if (reloadResponse.ok) {
+            const reloadedUser =
+              await reloadResponse.json();
+
+            updatedAvatar =
+              reloadedUser.avatar ??
+              reloadedUser.avatarPath ??
+              reloadedUser.avatarUrl ??
+              updatedAvatar;
+          }
+        } catch (reloadError) {
+          console.error(
+            "Impossible de recharger le profil :",
+            reloadError
+          );
+        }
+      }
+
+      setFormData({
+        username: updatedUsername,
+      });
+
+      setCurrentAvatar(updatedAvatar);
+      setAvatarVersion(Date.now());
+      setAvatarError(false);
+
+      localStorage.setItem(
+        "username",
+        updatedUsername
+      );
+
+      if (updatedAvatar) {
+        localStorage.setItem(
+          "avatar",
+          updatedAvatar
         );
-      } else if (avatarPreview) {
-        /*
-          Si l'API ne renvoie pas l'utilisateur mis à jour,
-          on peut recharger le profil ou conserver l'aperçu.
-        */
-        setCurrentAvatar("");
+      } else {
+        localStorage.removeItem("avatar");
       }
 
       setAvatarFile(null);
+
+      if (avatarPreview) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+
       setAvatarPreview("");
+
+      if (avatarInputRef.current) {
+        avatarInputRef.current.value = "";
+      }
+
+      /*
+       * Tous les composants qui écoutent cet événement
+       * peuvent relire username et avatar dans localStorage.
+       */
+      window.dispatchEvent(
+        new CustomEvent("authChanged", {
+          detail: {
+            userId,
+            username: updatedUsername,
+            avatar: updatedAvatar,
+          },
+        })
+      );
 
       setSuccessMessage(
         "Profil modifié avec succès."
@@ -243,8 +483,9 @@ export default function Profil() {
       );
 
       setError(
-        submitError.message ||
-          "Impossible de modifier votre profil."
+        submitError instanceof Error
+          ? submitError.message
+          : "Impossible de modifier votre profil."
       );
     } finally {
       setIsSubmitting(false);
@@ -253,12 +494,13 @@ export default function Profil() {
 
   return (
     <div className="min-h-screen bg-[#0d0d0e] text-[#e0e0d6]">
-      <div className="flex items-center justify-between border-b border-[#2a2a2a] pb-6">
+      <header className="border-b border-[#2a2a2a] pb-6">
         <div className="ms-6 mt-6 flex items-center gap-4">
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="flex cursor-pointer items-center gap-2 border border-[#2a2a2a] bg-[#141416] px-4 py-2 text-xs uppercase tracking-wider text-[#a8a892] transition hover:border-[#c5a059] hover:text-[#e0e0d6]"
+            disabled={isSubmitting}
+            className="flex cursor-pointer items-center gap-2 border border-[#2a2a2a] bg-[#141416] px-4 py-2 text-xs uppercase tracking-wider text-[#a8a892] transition hover:border-[#c5a059] hover:text-[#e0e0d6] disabled:cursor-not-allowed disabled:opacity-50"
           >
             ← Retour à l&apos;accueil
           </button>
@@ -268,15 +510,15 @@ export default function Profil() {
               Espace Profil du Scribe
             </span>
 
-            <div className="text-xs italic text-[#a8a892]">
+            <p className="text-xs italic text-[#a8a892]">
               Personnalisation de vos archives.
-            </div>
+            </p>
           </div>
         </div>
-      </div>
+      </header>
 
       <main className="mx-auto max-w-3xl p-6">
-        <div className="border border-[#c5a059]/40 bg-[#141416] p-6">
+        <section className="border border-[#c5a059]/40 bg-[#141416] p-6">
           <div className="mb-6 border-b border-[#2a2a2a] pb-3">
             <h1 className="font-serif text-lg uppercase tracking-wider text-[#c5a059]">
               Modifier le profil
@@ -299,22 +541,48 @@ export default function Profil() {
               <div className="grid grid-cols-1 gap-6 md:grid-cols-[180px_1fr]">
                 <div className="space-y-3">
                   <p className="text-[9px] font-semibold uppercase tracking-wider text-[#a8a892]">
-                    Avatar actuel
+                    {avatarPreview
+                      ? "Nouvel avatar"
+                      : "Avatar actuel"}
                   </p>
 
-                  <div className="flex h-40 w-40 items-center justify-center overflow-hidden border border-[#2a2a2a] bg-[#0a0a0b]">
-                    {displayedAvatar ? (
+                  <div className="flex h-40 w-40 items-center justify-center overflow-hidden rounded-full border border-[#2a2a2a] bg-[#0a0a0b]">
+                    {displayedAvatar &&
+                    !avatarError ? (
                       <img
                         src={displayedAvatar}
-                        alt={`Avatar de ${formData.username}`}
+                        alt={`Avatar de ${
+                          formData.username ||
+                          "l’utilisateur"
+                        }`}
+                        onError={() => {
+                          console.error(
+                            "Impossible de charger l’avatar :",
+                            displayedAvatar
+                          );
+
+                          setAvatarError(true);
+                        }}
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <span className="px-3 text-center text-xs text-[#666]">
-                        Aucun avatar
+                      <span className="font-serif text-4xl text-[#c5a059]">
+                        {formData.username
+                          ? formData.username
+                              .charAt(0)
+                              .toUpperCase()
+                          : "?"}
                       </span>
                     )}
                   </div>
+
+                  {currentAvatarUrl &&
+                    avatarError && (
+                      <p className="text-[9px] text-red-400">
+                        L’image de l’avatar est
+                        introuvable.
+                      </p>
+                    )}
                 </div>
 
                 <div className="space-y-5">
@@ -324,7 +592,10 @@ export default function Profil() {
                       className="block text-[9px] font-semibold uppercase tracking-wider text-[#a8a892]"
                     >
                       Pseudo
-                      <span className="text-red-500"> *</span>
+                      <span className="text-red-500">
+                        {" "}
+                        *
+                      </span>
                     </label>
 
                     <input
@@ -332,9 +603,13 @@ export default function Profil() {
                       name="username"
                       type="text"
                       required
+                      maxLength={50}
                       value={formData.username}
-                      onChange={handleUsernameChange}
+                      onChange={
+                        handleUsernameChange
+                      }
                       disabled={isSubmitting}
+                      autoComplete="username"
                       placeholder="Votre pseudo..."
                       className="w-full border border-[#2a2a2a] bg-[#0d0d0e] px-3 py-2 text-sm text-[#e0e0d6] focus:border-[#c5a059] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     />
@@ -349,11 +624,14 @@ export default function Profil() {
                     </label>
 
                     <input
+                      ref={avatarInputRef}
                       id="profile-avatar"
                       name="avatar"
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
-                      onChange={handleAvatarChange}
+                      onChange={
+                        handleAvatarChange
+                      }
                       disabled={isSubmitting}
                       className="w-full cursor-pointer border border-[#2a2a2a] bg-[#0d0d0e] px-3 py-2 text-xs text-[#e0e0d6] file:mr-3 file:cursor-pointer file:border-0 file:bg-[#c5a059] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-black focus:border-[#c5a059] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
                     />
@@ -366,23 +644,7 @@ export default function Profil() {
                   {avatarPreview && (
                     <button
                       type="button"
-                      onClick={() => {
-                        URL.revokeObjectURL(
-                          avatarPreview
-                        );
-
-                        setAvatarFile(null);
-                        setAvatarPreview("");
-
-                        const input =
-                          document.getElementById(
-                            "profile-avatar"
-                          );
-
-                        if (input) {
-                          input.value = "";
-                        }
-                      }}
+                      onClick={removeNewAvatar}
                       disabled={isSubmitting}
                       className="border border-red-600/50 px-3 py-1.5 text-[10px] uppercase text-red-400 transition hover:bg-red-600/10 disabled:cursor-not-allowed disabled:opacity-50"
                     >
@@ -420,7 +682,10 @@ export default function Profil() {
 
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={
+                    isSubmitting ||
+                    !formData.username.trim()
+                  }
                   className="bg-[#c5a059] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-black transition hover:bg-[#b08b47] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isSubmitting
@@ -430,7 +695,7 @@ export default function Profil() {
               </div>
             </form>
           )}
-        </div>
+        </section>
       </main>
     </div>
   );

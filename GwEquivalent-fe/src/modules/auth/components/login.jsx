@@ -60,6 +60,20 @@ export default function LoginPage() {
 
       const data = await response.json();
 
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("username", data.userName);
+      localStorage.setItem("userId", data.userId);
+
+      if (data.avatar) {
+        localStorage.setItem("avatar", data.avatar);
+      } else {
+        localStorage.removeItem("avatar");
+      }
+
+      window.dispatchEvent(new Event("authChanged"));
+
+      navigate("/");
+
       console.log("Réponse de connexion :", data);
 
       const token = data.token ?? "";
