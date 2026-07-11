@@ -1,10 +1,17 @@
-import { useEffect, useState,} from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
 
 const API_URL = "https://localhost:7292";
 
 export default function Navbar() {
   const navigate = useNavigate();
+
+  const universesMenuRef = useRef(null);
+  const userMenuRef = useRef(null);
 
   const [universesOpen, setUniversesOpen] =
     useState(false);
@@ -32,8 +39,6 @@ export default function Navbar() {
 
   /*
    * Construit l’URL complète de l’avatar.
-   * Le paramètre v permet d’éviter le cache
-   * lorsque l’utilisateur change son avatar.
    */
   const getAvatarUrl = (avatarPath) => {
     if (!avatarPath) {
@@ -114,17 +119,10 @@ export default function Navbar() {
     }
   };
 
+  /*
+   * Recharge les informations utilisateur.
+   */
   useEffect(() => {
-    /*
-     * Recharge les informations de connexion depuis
-     * le localStorage.
-     *
-     * Cette fonction est appelée :
-     * - au chargement de la Navbar ;
-     * - après une connexion ;
-     * - après une déconnexion ;
-     * - après la modification du profil.
-     */
     const refreshAuth = () => {
       const storedUsername =
         localStorage.getItem("username") ?? "";
@@ -137,11 +135,6 @@ export default function Navbar() {
 
       setUsername(storedUsername);
       setAvatar(storedAvatar);
-
-      /*
-       * Modifie l’URL de l’image pour forcer
-       * le navigateur à recharger l’avatar.
-       */
       setAvatarVersion(Date.now());
       setAvatarError(false);
 
@@ -161,10 +154,6 @@ export default function Navbar() {
       refreshAuth
     );
 
-    /*
-     * L’événement storage fonctionne lorsque le
-     * localStorage est modifié dans un autre onglet.
-     */
     window.addEventListener(
       "storage",
       refreshAuth
@@ -179,6 +168,70 @@ export default function Navbar() {
       window.removeEventListener(
         "storage",
         refreshAuth
+      );
+    };
+  }, []);
+
+  /*
+   * Ferme les menus lorsque l’utilisateur clique
+   * en dehors de ceux-ci.
+   */
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      const clickedOutsideUniversesMenu =
+        universesMenuRef.current &&
+        !universesMenuRef.current.contains(
+          event.target
+        );
+
+      const clickedOutsideUserMenu =
+        userMenuRef.current &&
+        !userMenuRef.current.contains(
+          event.target
+        );
+
+      if (clickedOutsideUniversesMenu) {
+        setUniversesOpen(false);
+      }
+
+      if (clickedOutsideUserMenu) {
+        setUserMenuOpen(false);
+      }
+    };
+
+    document.addEventListener(
+      "mousedown",
+      handleClickOutside
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClickOutside
+      );
+    };
+  }, []);
+
+  /*
+   * Ferme les menus avec la touche Escape.
+   */
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setUniversesOpen(false);
+        setUserMenuOpen(false);
+      }
+    };
+
+    document.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
+
+    return () => {
+      document.removeEventListener(
+        "keydown",
+        handleKeyDown
       );
     };
   }, []);
@@ -266,9 +319,14 @@ export default function Navbar() {
 
         <div className="flex items-center gap-4">
           {username && (
-            <div className="relative">
+            <div
+              ref={universesMenuRef}
+              className="relative"
+            >
               <button
                 type="button"
+                aria-haspopup="menu"
+                aria-expanded={universesOpen}
                 onClick={() => {
                   setUniversesOpen(
                     (currentValue) =>
@@ -283,7 +341,10 @@ export default function Navbar() {
               </button>
 
               {universesOpen && (
-                <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-md border border-[#2a2a2a] bg-[#0a0a0b] shadow-xl">
+                <div
+                  role="menu"
+                  className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-md border border-[#2a2a2a] bg-[#0a0a0b] shadow-xl"
+                >
                   {universesLoading ? (
                     <p className="px-4 py-3 text-xs text-[#888]">
                       Chargement des univers...
@@ -304,6 +365,7 @@ export default function Navbar() {
                           <button
                             key={universeId}
                             type="button"
+                            role="menuitem"
                             onClick={() =>
                               goToUniverse(
                                 universeId
@@ -327,9 +389,14 @@ export default function Navbar() {
           )}
 
           {username ? (
-            <div className="relative">
+            <div
+              ref={userMenuRef}
+              className="relative"
+            >
               <button
                 type="button"
+                aria-haspopup="menu"
+                aria-expanded={userMenuOpen}
                 onClick={() => {
                   setUserMenuOpen(
                     (currentValue) =>
@@ -367,7 +434,10 @@ export default function Navbar() {
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-md border border-[#2a2a2a] bg-[#0a0a0b] shadow-xl">
+                <div
+                  role="menu"
+                  className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-md border border-[#2a2a2a] bg-[#0a0a0b] shadow-xl"
+                >
                   <div className="flex items-center gap-3 border-b border-[#2a2a2a] px-4 py-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#c5a059]/50 bg-[#141416]">
                       {avatarUrl &&
@@ -397,6 +467,7 @@ export default function Navbar() {
 
                   <button
                     type="button"
+                    role="menuitem"
                     onClick={goToProfile}
                     className="block w-full cursor-pointer px-4 py-3 text-left font-sans text-xs uppercase tracking-widest text-[#c5a059] transition hover:bg-[#141416] hover:text-[#f5f0df]"
                   >
@@ -405,6 +476,7 @@ export default function Navbar() {
 
                   <button
                     type="button"
+                    role="menuitem"
                     onClick={goToAdmin}
                     className="block w-full cursor-pointer px-4 py-3 text-left font-sans text-xs uppercase tracking-widest text-[#c5a059] transition hover:bg-[#141416] hover:text-[#f5f0df]"
                   >
@@ -413,6 +485,7 @@ export default function Navbar() {
 
                   <button
                     type="button"
+                    role="menuitem"
                     onClick={logout}
                     className="block w-full cursor-pointer px-4 py-3 text-left font-sans text-xs uppercase tracking-widest text-red-400 transition hover:bg-[#141416] hover:text-red-300"
                   >
@@ -437,6 +510,3 @@ export default function Navbar() {
     </nav>
   );
 }
-
-
-

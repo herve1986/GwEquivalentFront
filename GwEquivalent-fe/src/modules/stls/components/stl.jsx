@@ -196,14 +196,21 @@ export default function MiniaturesPage() {
             >
               <div>
                 <div className="relative aspect-video w-full overflow-hidden bg-[#0a0a0b]">
-                  <img
-                    alt={item.name}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-103"
-                    src={`https://localhost:7292${item.imagePath}`}
-                  />
+                  <a
+                    href={item.stlUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block h-full w-full"
+                  >
+                    <img
+                      alt={item.name}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      src={`https://localhost:7292${item.imagePath}`}
+                    />
 
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-80"></div>
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-80" />
+                  </a>
                 </div>
 
                 <div className="p-5 space-y-2">

@@ -253,7 +253,7 @@ export default function UpdateMiniature({
               onChange={handleChange}
               disabled={isSubmitting}
               placeholder="Ex : Terminators Space Marines..."
-              className="w-full border border-[#2a2a2a] bg-[#141416] px-3 py-2 text-[#e0e0d6] focus:border-[#c5a059] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full h-11 border border-[#2a2a2a] bg-[#141416] px-3 py-2 text-[#e0e0d6] focus:border-[#c5a059] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             />
           </div>
 
@@ -273,7 +273,7 @@ export default function UpdateMiniature({
               accept="image/jpeg,image/png,image/webp"
               onChange={handleImageChange}
               disabled={isSubmitting}
-              className="w-full cursor-pointer border border-[#2a2a2a] bg-[#141416] px-3 py-2 text-[#e0e0d6] file:mr-3 file:cursor-pointer file:border-0 file:bg-[#c5a059] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-black focus:border-[#c5a059] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full h-11 cursor-pointer border border-[#2a2a2a] bg-[#141416] px-3 py-2 text-[#e0e0d6] file:mr-3 file:cursor-pointer file:border-0 file:bg-[#c5a059] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-black focus:border-[#c5a059] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
             />
 
             <p className="text-[9px] text-[#666]">

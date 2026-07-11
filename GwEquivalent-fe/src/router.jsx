@@ -7,19 +7,19 @@ import LoginPage from "./modules/auth/components/login";
 import StlPage from "./modules/stls/components/stl";
 import AdminPage from "./modules/admin/components/admin";
 import ProfilPage from "./modules/profil/components/profil";
+import ProtectedRoute from "./protectRouter";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
     children: [
+      /*
+       * Routes publiques
+       */
       {
         index: true,
         element: <Hero />,
-      },
-      {
-        path: "universes/:universeId/armies",
-        element: <ArmiesPage />,
       },
       {
         path: "hero",
@@ -29,18 +29,33 @@ export const router = createBrowserRouter([
         path: "login",
         element: <LoginPage />,
       },
+
+      /*
+       * Routes accessibles uniquement
+       * lorsque l'utilisateur est connecté.
+       */
       {
-        path: "miniatures/:miniatureId/stls",
-        element: <StlPage />,
+        element: <ProtectedRoute />,
+        children: [
+          {
+            path: "universes/:universeId/armies",
+            element: <ArmiesPage />,
+          },
+          {
+            path: "miniatures/:miniatureId/stls",
+            element: <StlPage />,
+          },
+          {
+            path: "admin",
+            element: <AdminPage />,
+          },
+          {
+            path: "profil",
+            element: <ProfilPage />,
+          },
+        ],
       },
-      {
-        path: "admin",
-        element: <AdminPage/>,
-      },
-      {
-        path: "profil",
-        element: <ProfilPage/>
-      }
     ],
   },
 ]);
+

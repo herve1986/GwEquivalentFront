@@ -1,5 +1,0 @@
-// Le delete d'une miniature ne delete pas l'image dans le dossier Images
-// Verifier si le delete Army delete l'image dans le dossiers correspondant
-// Dans le update miniature les champs ne sont pas de la même taille
-// Dans la page des stl, j'aimerai que l'image de la carte amène au stl
-// Dans la navbar une fois les bouton ouvert on ne sait pas les fermer en cliquant a coter
