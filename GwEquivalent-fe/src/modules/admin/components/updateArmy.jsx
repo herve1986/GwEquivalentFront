@@ -268,7 +268,7 @@ export default function UpdateArmy({
               >
                 {isUpdating
                   ? "Mise à jour..."
-                  : "Mettre à jour la faction"}
+                  : "Mettre à jour l'armée"}
               </button>
             </div>
           </form>

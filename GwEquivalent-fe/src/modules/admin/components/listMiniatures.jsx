@@ -216,7 +216,9 @@ export default function ListMiniatures({ selectedArmy, onMiniaturesChanged }) {
                   className="group flex items-center justify-between gap-4 py-2.5"
                 >
                   <div className="min-w-0 flex-1">
-                    <span className="font-serif text-sm text-[#e0e0d6] transition group-hover:text-[#c5a059]">
+                    <span
+                    onClick={() => handleEdit(miniature)}
+                    className="cursor-pointer py-1 font-serif text-sm text-[#e0e0d6] transition group-hover:text-[#c5a059]">
                       {miniatureName}
                     </span>
                   </div>
@@ -227,7 +229,7 @@ export default function ListMiniatures({ selectedArmy, onMiniaturesChanged }) {
                       title="Modifier"
                       aria-label={`Modifier ${miniatureName}`}
                       onClick={() => handleEdit(miniature)}
-                      className="border border-[#2a2a2a] bg-[#0a0a0b] px-2 py-1 text-sm text-[#666] transition hover:border-[#c5a059] hover:text-[#c5a059]"
+                      className="cursor-pointer border border-[#2a2a2a] bg-[#0a0a0b] px-2 py-1 text-sm text-[#666] transition hover:border-[#c5a059] hover:text-[#c5a059]"
                     >
                       ✎
                     </button>
@@ -242,7 +244,7 @@ export default function ListMiniatures({ selectedArmy, onMiniaturesChanged }) {
                           miniatureName
                         )
                       }
-                      className="border border-[#2a2a2a] bg-[#0a0a0b] px-2 py-1 text-sm text-[#666] transition hover:border-red-600/50 hover:text-red-400"
+                      className="cursor-pointer border border-[#2a2a2a] bg-[#0a0a0b] px-2 py-1 text-sm text-[#666] transition hover:border-red-600/50 hover:text-red-400"
                     >
                       ×
                     </button>
