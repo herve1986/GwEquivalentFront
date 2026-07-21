@@ -1,6 +1,8 @@
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../../../config/api";
+
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -30,7 +32,7 @@ export default function LoginPage() {
 
     try {
       const response = await fetch(
-        "https://localhost:7292/api/User/login",
+        `${API_URL}7292/api/User/login`,
         {
           method: "POST",
           headers: {
