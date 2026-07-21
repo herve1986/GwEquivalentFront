@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { API_URL } from "../../../config/api";
+
 
 export default function CreateMiniature({
   armyId,
