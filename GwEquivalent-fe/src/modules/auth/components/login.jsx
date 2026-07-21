@@ -32,7 +32,7 @@ export default function LoginPage() {
 
     try {
       const response = await fetch(
-        `${API_URL}7292/api/User/login`,
+        `${API_URL}/api/User/login`,
         {
           method: "POST",
           headers: {

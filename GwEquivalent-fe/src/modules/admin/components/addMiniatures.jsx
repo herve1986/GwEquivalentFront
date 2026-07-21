@@ -126,7 +126,7 @@ export default function CreateMiniature({
       setError("");
 
       const response = await fetch(
-        `${API_URL}7292/api/Miniatures`,
+        `${API_URL}/api/Miniatures`,
         {
           method: "POST",
           body: miniatureData,
