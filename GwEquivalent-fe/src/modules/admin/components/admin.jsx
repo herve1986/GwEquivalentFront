@@ -350,7 +350,7 @@ export default function Admin() {
             universes={universes}
             onCancel={() => setShowCreateArmy(false)}
             onArmyCreated={async () => {
-              const armiesResponse = await fetch("https://localhost:7292/api/Armies");
+              const armiesResponse = await fetch(`${API_URL}/api/Armies`);
               const armiesData = await armiesResponse.json();
 
               setArmies(armiesData);

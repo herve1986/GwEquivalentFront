@@ -191,7 +191,7 @@ export default function ArmyPage() {
                   alt={miniature.name}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  src={`https://localhost:7292${miniature.image}`}
+                  src={`${API_URL}${miniature.image}`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-95 animate-fade-in"></div>
               </div>
