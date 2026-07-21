@@ -206,7 +206,7 @@ export default function MiniaturesPage() {
                       alt={item.name}
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      src={`https://localhost:7292${item.imagePath}`}
+                       src={item.imagePath}
                     />
 
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-80" />

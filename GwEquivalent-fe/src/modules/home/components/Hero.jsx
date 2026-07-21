@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../../../config/api";
+
 
 export default function Hero() {
   const navigate = useNavigate();
@@ -10,7 +12,7 @@ export default function Hero() {
   useEffect(() => {
     async function loadUniverses() {
       try {
-        const response = await fetch("https://localhost:7292/api/Universes");
+        const response = await fetch(`${API_URL}/api/Universes`);
         const data = await response.json();
 
         setUniverses(data);

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { factionLabels } from "../../../constants/enums";
+import { API_URL } from "../../../config/api";
 
 export default function CreateArmy({onCancel, universes, onArmyCreated}) {
 
@@ -21,7 +22,7 @@ export default function CreateArmy({onCancel, universes, onArmyCreated}) {
         try {
             setIsCreating(true);
 
-            const response = await fetch("https://localhost:7292/api/Armies", {
+            const response = await fetch(`${API_URL}/api/Armies`, {
             method: "POST",
             body: formData,
             });

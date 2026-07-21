@@ -345,7 +345,7 @@ export default function ArmiesPage() {
                                   alt={miniature.name}
                                   referrerPolicy="no-referrer"
                                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                  src={`https://localhost:7292${miniature.image}`}
+                                  src={miniature.image}
                                 />
                               ) : (
                                 <div className="w-full h-full flex items-center justify-center text-[#666] text-xs uppercase tracking-wider font-sans">
