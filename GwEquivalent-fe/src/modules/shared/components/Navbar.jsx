@@ -12,30 +12,14 @@ export default function Navbar() {
 
   const universesMenuRef = useRef(null);
   const userMenuRef = useRef(null);
-
-  const [universesOpen, setUniversesOpen] =
-    useState(false);
-
-  const [universes, setUniverses] =
-    useState([]);
-
-  const [username, setUsername] =
-    useState("");
-
-  const [avatar, setAvatar] =
-    useState("");
-
-  const [avatarVersion, setAvatarVersion] =
-    useState(Date.now());
-
-  const [avatarError, setAvatarError] =
-    useState(false);
-
-  const [userMenuOpen, setUserMenuOpen] =
-    useState(false);
-
-  const [universesLoading, setUniversesLoading] =
-    useState(false);
+  const [universesOpen, setUniversesOpen] = useState(false);
+  const [universes, setUniverses] =useState([]);
+  const [username, setUsername] =useState("");
+  const [avatar, setAvatar] =useState("");
+  const [avatarVersion, setAvatarVersion] =useState(Date.now());
+  const [avatarError, setAvatarError] =useState(false);
+  const [userMenuOpen, setUserMenuOpen] =useState(false);
+  const [universesLoading, setUniversesLoading] =useState(false);
 
   /*
    * Construit l’URL complète de l’avatar.
