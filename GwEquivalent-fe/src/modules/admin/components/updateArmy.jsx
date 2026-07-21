@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { factionLabels } from "../../../constants/enums";
 import ListMiniatures from "./listMiniatures";
+import { API_URL } from "../../../config/api";
+
 
 export default function UpdateArmy({
   selectedArmy,
@@ -62,7 +64,7 @@ export default function UpdateArmy({
       setIsUpdating(true);
 
       const response = await fetch(
-        `https://localhost:7292/api/Armies/${armyId}`,
+        `${API_URL}/api/Armies/${armyId}`,
         {
           method: "PUT",
           headers: {

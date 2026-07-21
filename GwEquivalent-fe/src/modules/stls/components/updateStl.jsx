@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { API_URL } from "../../../config/api";
+
 
 export default function UpdateStl({
     stl,
@@ -12,7 +14,7 @@ export default function UpdateStl({
   const [description, setDescription] = useState(stl?.description ?? "");
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(
-    stl?.imagePath ? `https://localhost:7292${stl.imagePath}` : null
+    stl?.imagePath ? `${API_URL}${stl.imagePath}` : null
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -51,7 +53,7 @@ export default function UpdateStl({
 
       const stlId = stl.stlId ?? stl.id;
 
-      const response = await fetch(`https://localhost:7292/api/Stls/${stlId}`, {
+      const response = await fetch(`${API_URL}/api/Stls/${stlId}`, {
         method: "PUT",
         body: formData,
       });

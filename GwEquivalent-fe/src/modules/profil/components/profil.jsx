@@ -4,6 +4,8 @@ import {
   useState,
 } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_URL } from "../../../config/api";
+
 
 const API_URL = "https://localhost:7292";
 const USER_API_URL = `${API_URL}/api/User`;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import UpdateMiniature from "./updateMiniature";
 import CreateMiniature from "./addMiniatures";
+import { API_URL } from "../../../config/api";
 
 export default function ListMiniatures({ selectedArmy, onMiniaturesChanged }) {
   const [miniatures, setMiniatures] = useState([]);
@@ -25,7 +26,7 @@ export default function ListMiniatures({ selectedArmy, onMiniaturesChanged }) {
       setError("");
 
       const response = await fetch(
-        `https://localhost:7292/api/Miniatures/${armyId}`
+        `${API_URL}/api/Miniatures/${armyId}`
       );
 
       if (!response.ok) {
@@ -91,7 +92,7 @@ export default function ListMiniatures({ selectedArmy, onMiniaturesChanged }) {
 
     try {
       const response = await fetch(
-        `https://localhost:7292/api/Miniatures/${miniatureId}`,
+        `${API_URL}/api/Miniatures/${miniatureId}`,
         {
           method: "DELETE",
         }
