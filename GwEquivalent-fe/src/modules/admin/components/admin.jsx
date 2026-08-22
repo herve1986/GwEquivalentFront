@@ -55,7 +55,7 @@ export default function Admin() {
     async function loadData() {
       try {
         const universesResponse = await fetch(
-          "https://localhost:7292/api/Universes"
+          `${API_URL}/api/Universes`
         );
 
         const universesData =
