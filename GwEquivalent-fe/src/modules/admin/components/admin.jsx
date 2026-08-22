@@ -21,6 +21,7 @@ export default function Admin() {
     const armiesResponse = await fetch(
       `${API_URL}/api/Armies`
     );
+    
 
     if (!armiesResponse.ok) {
       throw new Error("Erreur lors du chargement des armées");
