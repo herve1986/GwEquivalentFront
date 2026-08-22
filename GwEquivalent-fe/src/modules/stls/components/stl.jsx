@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import AddStl from "./addStl";
 import UpdateStl from "./updateStl";
+import { API_URL } from "../../../config/api";
+
 
 export default function MiniaturesPage() {
   const [loading, setLoading] = useState(true);
@@ -18,13 +20,13 @@ export default function MiniaturesPage() {
   async function loadData() {
     try {
       const miniaturesResponse = await fetch(
-        `https://localhost:7292/api/Miniatures/GetById/${miniatureId}`
+        `${API_URL}/api/Miniatures/GetById/${miniatureId}`
       );
       const miniaturesData = await miniaturesResponse.json();
       setMiniature(miniaturesData);
 
       const stlResponse = await fetch(
-        `https://localhost:7292/api/Stls/${miniatureId}`
+        `${API_URL}/api/Stls/${miniatureId}`
       );
       const stlData = await stlResponse.json();
       setStl(stlData);
@@ -41,7 +43,7 @@ export default function MiniaturesPage() {
     if (!confirmDelete) return;
 
     try {
-      const response = await fetch(`https://localhost:7292/api/Stls/${stlId}`, {
+      const response = await fetch(`${API_URL}/api/Stls/${stlId}`, {
         method: "DELETE",
       });
 

@@ -4,8 +4,7 @@ import {
   useState,
 } from "react";
 import { useNavigate } from "react-router-dom";
-
-const API_URL = "https://localhost:7292";
+import { API_URL } from "../../../config/api";
 
 export default function Navbar() {
   const navigate = useNavigate();

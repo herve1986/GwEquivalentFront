@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { API_URL } from "../../../config/api";
+
 
 export default function AddStl({   
     miniatureId,
@@ -49,7 +51,7 @@ export default function AddStl({
     formData.append("MiniatureId", miniatureId);
     formData.append("ImagePath", imageFile);
 
-    const response = await fetch("https://localhost:7292/api/Stls", {
+    const response = await fetch(`${API_URL}/api/Stls`, {
       method: "POST",
       body: formData,
     });

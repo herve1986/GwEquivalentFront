@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UpdateArmy from "./updateArmy";
 import CreateArmy from "./createArmy";
+import { API_URL } from "../../../config/api";
+
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -17,7 +19,7 @@ export default function Admin() {
   const loadArmies = async () => {
   try {
     const armiesResponse = await fetch(
-      "https://localhost:7292/api/Armies"
+      `${API_URL}/api/Armies`
     );
 
     if (!armiesResponse.ok) {
@@ -117,7 +119,7 @@ export default function Admin() {
     }
 
     try {
-      const response = await fetch(`https://localhost:7292/api/Armies/${armyId}`, {
+      const response = await fetch(`${API_URL}/api/Armies/${armyId}`, {
         method: "DELETE",
       });
 
@@ -348,7 +350,7 @@ export default function Admin() {
             universes={universes}
             onCancel={() => setShowCreateArmy(false)}
             onArmyCreated={async () => {
-              const armiesResponse = await fetch("https://localhost:7292/api/Armies");
+              const armiesResponse = await fetch(`${API_URL}/api/Armies`);
               const armiesData = await armiesResponse.json();
 
               setArmies(armiesData);

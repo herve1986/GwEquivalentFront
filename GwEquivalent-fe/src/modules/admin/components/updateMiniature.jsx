@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-const API_URL = "https://localhost:7292";
+import { API_URL } from "../../../config/api";
 
 export default function UpdateMiniature({
   miniature,

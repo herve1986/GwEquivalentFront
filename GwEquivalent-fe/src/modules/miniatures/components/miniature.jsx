@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { factionLabels } from "../../../constants/enums";
 import { useNavigate } from "react-router-dom";
-
+import { API_URL } from "../../../config/api";
 
 export default function ArmyPage() {
 
@@ -17,11 +17,11 @@ export default function ArmyPage() {
       try {
         setLoading(true);
 
-        const armyResponse = await fetch(`https://localhost:7292/api/Armies/${armyId}`);
+        const armyResponse = await fetch(`${API_URL}/api/Armies/${armyId}`);
         const armyData = await armyResponse.json();
         setArmy(armyData);
 
-        const miniaturesResponse = await fetch(`https://localhost:7292/api/Miniatures/${armyId}`);
+        const miniaturesResponse = await fetch(`${API_URL}/api/Miniatures/${armyId}`);
         const miniaturesData = await miniaturesResponse.json();
         setMiniatures(miniaturesData);
       } catch (error) {
@@ -103,7 +103,7 @@ export default function ArmyPage() {
             >
                {army.icon ? (
                 <img
-                src={`https://localhost:7292${army.icon}`}
+                src={`${API_URL}${army.icon}`}
                 alt={army.name}
                 className="object-contain w-full h-full"
                 />
@@ -191,7 +191,7 @@ export default function ArmyPage() {
                   alt={miniature.name}
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  src={`https://localhost:7292${miniature.image}`}
+                  src={`${API_URL}${miniature.image}`}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-95 animate-fade-in"></div>
               </div>

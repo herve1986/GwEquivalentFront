@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { factionLabels } from "../../../constants/enums";
 import { factionColors } from "../../../constants/factionColor.Js";
+import { API_URL } from "../../../config/api";
+
 
 export default function ArmiesPage() {
   const { universeId } = useParams();
@@ -26,7 +28,7 @@ export default function ArmiesPage() {
 
     async function loadData() {
       try {
-        const universesResponse = await fetch("https://localhost:7292/api/Universes");
+        const universesResponse = await fetch(`${API_URL}/api/Universes`);
         const universesData = await universesResponse.json();
 
         const selectedUniverse = universesData.find(
@@ -37,7 +39,7 @@ export default function ArmiesPage() {
 
         if (selectedUniverse) {
           const quoteResponse = await fetch(
-            `https://localhost:7292/api/Quotes/${selectedUniverse.universeId}`
+            `${API_URL}/api/Quotes/${selectedUniverse.universeId}`
           );
 
           if (quoteResponse.ok) {
@@ -48,7 +50,7 @@ export default function ArmiesPage() {
           }
         }
 
-        const armiesResponse = await fetch("https://localhost:7292/api/Armies");
+        const armiesResponse = await fetch(`${API_URL}/api/Armies`);
         const armiesData = await armiesResponse.json();
 
         setArmies(armiesData);
@@ -74,7 +76,7 @@ export default function ArmiesPage() {
       }));
 
       const miniaturesResponse = await fetch(
-        `https://localhost:7292/api/Miniatures/${armyId}`
+        `${API_URL}/api/Miniatures/${armyId}`
       );
 
       if (!miniaturesResponse.ok) {
