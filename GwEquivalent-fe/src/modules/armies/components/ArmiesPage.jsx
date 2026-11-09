@@ -357,7 +357,7 @@ export default function ArmiesPage() {
                               <div className="absolute inset-0 bg-gradient-to-t from-[#141416] to-transparent opacity-95 animate-fade-in"></div>
                             </div>
 
-                            <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                            <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
                               <div className="space-y-1.5 animate-short-fade">
                                 <h3 className="text-base font-serif font-medium text-white tracking-tight group-hover:text-[#c5a059] transition duration-200">
                                   {miniature.name}
