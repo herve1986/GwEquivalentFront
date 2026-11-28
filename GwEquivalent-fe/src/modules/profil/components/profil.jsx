@@ -1,12 +1,9 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import {useEffect,useRef,useState,} from "react";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../../../config/api";
+import { apiFetch } from "../../../config/apiFetch";
 
-const USER_API_URL = `${API_URL}/api/User`;
+const USER_PATH = "/api/User";
 
 export default function Profil() {
   const navigate = useNavigate();
@@ -44,6 +41,7 @@ export default function Profil() {
   const [successMessage, setSuccessMessage] =
     useState("");
 
+  // API_URL reste nécessaire ici : il sert à construire l'URL d'affichage de l'avatar.
   const getAvatarUrl = (avatar) => {
     if (!avatar) {
       return "";
@@ -87,21 +85,12 @@ export default function Profil() {
         setIsLoading(true);
         setError("");
 
-        const token =
-          localStorage.getItem("token");
-
-        const response = await fetch(
-          `${USER_API_URL}/${userId}`,
+        const response = await apiFetch(
+          `${USER_PATH}/${userId}`,
           {
             method: "GET",
             headers: {
               Accept: "application/json",
-
-              ...(token
-                ? {
-                    Authorization: `Bearer ${token}`,
-                  }
-                : {}),
             },
           }
         );
@@ -327,20 +316,12 @@ export default function Profil() {
       setError("");
       setSuccessMessage("");
 
-      const token =
-        localStorage.getItem("token");
-
-      const response = await fetch(
-        `${USER_API_URL}/${userId}`,
+      // Pas de header Content-Type avec FormData :
+      // le navigateur ajoute lui-même le bon "boundary".
+      const response = await apiFetch(
+        `${USER_PATH}/${userId}`,
         {
           method: "PUT",
-          headers: {
-            ...(token
-              ? {
-                  Authorization: `Bearer ${token}`,
-                }
-              : {}),
-          },
           body: profileData,
         }
       );
@@ -391,18 +372,12 @@ export default function Profil() {
        */
       if (!updatedUser) {
         try {
-          const reloadResponse = await fetch(
-            `${USER_API_URL}/${userId}`,
+          const reloadResponse = await apiFetch(
+            `${USER_PATH}/${userId}`,
             {
               method: "GET",
               headers: {
                 Accept: "application/json",
-
-                ...(token
-                  ? {
-                      Authorization: `Bearer ${token}`,
-                    }
-                  : {}),
               },
             }
           );

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import UpdateArmy from "./updateArmy";
 import CreateArmy from "./createArmy";
-import { API_URL } from "../../../config/api";
+import { apiFetch } from "../../../config/apiFetch";
 
 
 export default function Admin() {
@@ -15,13 +15,11 @@ export default function Admin() {
   const [selectedArmy, setSelectedArmy] = useState(null);
   const [showCreateArmy, setShowCreateArmy] = useState(false);
 
-  
+
   const loadArmies = async () => {
   try {
-    const armiesResponse = await fetch(
-      `${API_URL}/api/Armies`
-    );
-    
+    const armiesResponse = await apiFetch("/api/Armies");
+
 
     if (!armiesResponse.ok) {
       throw new Error("Erreur lors du chargement des armées");
@@ -57,14 +55,16 @@ export default function Admin() {
   useEffect(() => {
     async function loadData() {
       try {
-        const universesResponse = await fetch(
-          `${API_URL}/api/Universes`
-        );
+        const universesResponse = await apiFetch("/api/Universes");
+
+        if (!universesResponse.ok) {
+          throw new Error("Erreur lors du chargement des univers");
+        }
 
         const universesData =
           await universesResponse.json();
 
-        setUniverses(universesData);
+        setUniverses(Array.isArray(universesData) ? universesData : []);
 
         await loadArmies();
       } catch (error) {
@@ -120,7 +120,7 @@ export default function Admin() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/api/Armies/${armyId}`, {
+      const response = await apiFetch(`/api/Armies/${armyId}`, {
         method: "DELETE",
       });
 
@@ -134,13 +134,13 @@ export default function Admin() {
     } catch (error) {
       console.error("Erreur lors de la suppression :", error);
     }
-  }  
-  
+  }
+
   return (
     <div className="space-y-8 animate-fade-in text-[#e0e0d6] font-sans">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#2a2a2a] pb-6">
         <div className="flex items-center gap-4 mt-5">
-          <button 
+          <button
           onClick={() => navigate("/")}
           className="flex items-center gap-2 px-4 py-2 ml-3 border border-[#2a2a2a] hover:border-[#c5a059] bg-[#141416] text-[#a8a892] hover:text-[#e0e0d6] text-xs uppercase tracking-wider transition cursor-pointer"
           >
@@ -152,7 +152,7 @@ export default function Admin() {
             </span>
             <div className="text-[#a8a892] text-xs italic">
               Cr&eacute;ation, &eacute;dition et suppression d'arm&eacute;es
-               et figurines 
+               et figurines
             </div>
           </div>
         </div>
@@ -195,10 +195,10 @@ export default function Admin() {
                   fill="none"
                   height="24"
                   stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  viewbox="0 0 24 24"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
                   width="24"
                   xmlns="http://www.w3.org/2000/svg"
                 >
@@ -214,10 +214,10 @@ export default function Admin() {
                 fill="none"
                 height="24"
                 stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                viewbox="0 0 24 24"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
                 width="24"
                 xmlns="http://www.w3.org/2000/svg"
               >
@@ -351,10 +351,7 @@ export default function Admin() {
             universes={universes}
             onCancel={() => setShowCreateArmy(false)}
             onArmyCreated={async () => {
-              const armiesResponse = await fetch(`${API_URL}/api/Armies`);
-              const armiesData = await armiesResponse.json();
-
-              setArmies(armiesData);
+              await loadArmies();
               setSelectedArmy(null);
               setShowCreateArmy(false);
             }}

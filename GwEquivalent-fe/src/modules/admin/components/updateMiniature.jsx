@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { API_URL } from "../../../config/api";
+import { apiFetch } from "../../../config/apiFetch";
 
 export default function UpdateMiniature({
   miniature,
@@ -52,6 +53,7 @@ export default function UpdateMiniature({
     };
   }, [imagePreview]);
 
+  // API_URL reste nécessaire ici : il sert à construire l'URL d'affichage de l'image.
   const currentImageUrl = currentImage
     ? currentImage.startsWith("http")
       ? currentImage
@@ -166,13 +168,21 @@ export default function UpdateMiniature({
       setIsSubmitting(true);
       setError("");
 
-      const response = await fetch(
-        `${API_URL}/api/Miniatures/${miniatureId}`,
+      // Pas de header Content-Type avec FormData :
+      // le navigateur ajoute lui-même le bon "boundary".
+      const response = await apiFetch(
+        `/api/Miniatures/${miniatureId}`,
         {
           method: "PUT",
           body: updateData,
         }
       );
+
+      if (response.status === 401) {
+        throw new Error(
+          "Votre session a expiré. Veuillez vous reconnecter."
+        );
+      }
 
       if (!response.ok) {
         const responseText = await response.text();

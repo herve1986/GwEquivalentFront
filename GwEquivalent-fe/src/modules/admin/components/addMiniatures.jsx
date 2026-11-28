@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { API_URL } from "../../../config/api";
+import { apiFetch } from "../../../config/apiFetch";
 
 
 export default function CreateMiniature({
@@ -125,13 +125,18 @@ export default function CreateMiniature({
       setIsSubmitting(true);
       setError("");
 
-      const response = await fetch(
-        `${API_URL}/api/Miniatures`,
-        {
-          method: "POST",
-          body: miniatureData,
-        }
-      );
+      // Pas de header Content-Type avec FormData :
+      // le navigateur ajoute lui-même le bon "boundary".
+      const response = await apiFetch("/api/Miniatures", {
+        method: "POST",
+        body: miniatureData,
+      });
+
+      if (response.status === 401) {
+        throw new Error(
+          "Votre session a expiré. Veuillez vous reconnecter."
+        );
+      }
 
       if (!response.ok) {
         const responseText = await response.text();

@@ -1,9 +1,7 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+
+import { useEffect, useRef, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiFetch } from "../../../config/apiFetch";
 import { API_URL } from "../../../config/api";
 
 export default function Navbar() {
@@ -11,85 +9,73 @@ export default function Navbar() {
 
   const universesMenuRef = useRef(null);
   const userMenuRef = useRef(null);
+
   const [universesOpen, setUniversesOpen] = useState(false);
-  const [universes, setUniverses] =useState([]);
-  const [username, setUsername] =useState("");
-  const [avatar, setAvatar] =useState("");
-  const [avatarVersion, setAvatarVersion] =useState(Date.now());
-  const [avatarError, setAvatarError] =useState(false);
-  const [userMenuOpen, setUserMenuOpen] =useState(false);
-  const [universesLoading, setUniversesLoading] =useState(false);
+  const [universes, setUniverses] = useState([]);
+
+  const [username, setUsername] = useState("");
+  const [avatar, setAvatar] = useState("");
+  const [avatarVersion, setAvatarVersion] = useState(Date.now());
+  const [avatarError, setAvatarError] = useState(false);
+
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [universesLoading, setUniversesLoading] = useState(false);
 
   /*
-   * Construit l’URL complète de l’avatar.
+   * Construit l'URL complète de l'avatar.
    */
-  const getAvatarUrl = (avatarPath) => {
-    if (!avatarPath) {
-      return "";
-    }
+  const getAvatarUrl = useCallback(
+    (avatarPath) => {
+      if (!avatarPath) {
+        return "";
+      }
 
-    const separator = avatarPath.includes("?")
-      ? "&"
-      : "?";
+      const separator = avatarPath.includes("?") ? "&" : "?";
 
-    if (
-      avatarPath.startsWith("http://") ||
-      avatarPath.startsWith("https://")
-    ) {
-      return `${avatarPath}${separator}v=${avatarVersion}`;
-    }
+      if (
+        avatarPath.startsWith("http://") ||
+        avatarPath.startsWith("https://")
+      ) {
+        return `${avatarPath}${separator}v=${avatarVersion}`;
+      }
 
-    const normalizedPath = avatarPath.replace(
-      /^\/+/,
-      ""
-    );
+      const normalizedPath = avatarPath.replace(/^\/+/, "");
 
-    return `${API_URL}/${normalizedPath}${separator}v=${avatarVersion}`;
-  };
+      return `${API_URL.replace(/\/+$/, "")}/${normalizedPath}${separator}v=${avatarVersion}`;
+    },
+    [avatarVersion]
+  );
 
   const avatarUrl = getAvatarUrl(avatar);
 
   /*
    * Charge les univers disponibles.
    */
-  const loadUniverses = async () => {
+  const loadUniverses = useCallback(async () => {
     try {
       setUniversesLoading(true);
 
-      const token =
-        localStorage.getItem("token");
+      const response = await apiFetch("/api/Universes", {
+        method: "GET",
+      });
 
-      const response = await fetch(
-        `${API_URL}/api/Universes`,
-        {
-          method: "GET",
-          headers: {
-            Accept: "application/json",
-
-            ...(token
-              ? {
-                  Authorization: `Bearer ${token}`,
-                }
-              : {}),
-          },
-        }
-      );
+      if (response.status === 401) {
+        throw new Error(
+          "Votre session a expiré. Veuillez vous reconnecter."
+        );
+      }
 
       if (!response.ok) {
-        const responseText =
-          await response.text();
+        const responseText = await response.text();
 
         throw new Error(
-          responseText ||
-            `Erreur HTTP ${response.status}`
+          responseText || `Erreur HTTP ${response.status}`
         );
       }
 
       const data = await response.json();
 
-      setUniverses(
-        Array.isArray(data) ? data : []
-      );
+      setUniverses(Array.isArray(data) ? data : []);
     } catch (loadError) {
       console.error(
         "Erreur lors du chargement des univers :",
@@ -100,13 +86,15 @@ export default function Navbar() {
     } finally {
       setUniversesLoading(false);
     }
-  };
+  }, []);
 
   /*
    * Recharge les informations utilisateur.
    */
   useEffect(() => {
-    const refreshAuth = () => {
+    let isMounted = true;
+
+    const refreshAuth = async () => {
       const storedUsername =
         localStorage.getItem("username") ?? "";
 
@@ -116,13 +104,15 @@ export default function Navbar() {
       const storedToken =
         localStorage.getItem("token");
 
+      if (!isMounted) return;
+
       setUsername(storedUsername);
       setAvatar(storedAvatar);
       setAvatarVersion(Date.now());
       setAvatarError(false);
 
       if (storedUsername && storedToken) {
-        loadUniverses();
+        await loadUniverses();
       } else {
         setUniverses([]);
         setUniversesOpen(false);
@@ -132,46 +122,47 @@ export default function Navbar() {
 
     refreshAuth();
 
-    window.addEventListener(
-      "authChanged",
-      refreshAuth
-    );
+    const handleStorage = (event) => {
+      if (
+        !event ||
+        ["token", "username", "avatar"].includes(event.key)
+      ) {
+        refreshAuth();
+      }
+    };
 
-    window.addEventListener(
-      "storage",
-      refreshAuth
-    );
+    const handleAuthChanged = () => {
+      refreshAuth();
+    };
+
+    window.addEventListener("authChanged", handleAuthChanged);
+    window.addEventListener("storage", handleStorage);
 
     return () => {
+      isMounted = false;
+
       window.removeEventListener(
         "authChanged",
-        refreshAuth
+        handleAuthChanged
       );
 
-      window.removeEventListener(
-        "storage",
-        refreshAuth
-      );
+      window.removeEventListener("storage", handleStorage);
     };
-  }, []);
+  }, [loadUniverses]);
 
   /*
-   * Ferme les menus lorsque l’utilisateur clique
+   * Ferme les menus lorsque l'utilisateur clique
    * en dehors de ceux-ci.
    */
   useEffect(() => {
     const handleClickOutside = (event) => {
       const clickedOutsideUniversesMenu =
         universesMenuRef.current &&
-        !universesMenuRef.current.contains(
-          event.target
-        );
+        !universesMenuRef.current.contains(event.target);
 
       const clickedOutsideUserMenu =
         userMenuRef.current &&
-        !userMenuRef.current.contains(
-          event.target
-        );
+        !userMenuRef.current.contains(event.target);
 
       if (clickedOutsideUniversesMenu) {
         setUniversesOpen(false);
@@ -182,10 +173,7 @@ export default function Navbar() {
       }
     };
 
-    document.addEventListener(
-      "mousedown",
-      handleClickOutside
-    );
+    document.addEventListener("mousedown", handleClickOutside);
 
     return () => {
       document.removeEventListener(
@@ -206,19 +194,16 @@ export default function Navbar() {
       }
     };
 
-    document.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
+  /*
+   * Navigation vers un univers.
+   */
   const goToUniverse = (universeId) => {
     if (!universeId) {
       return;
@@ -227,11 +212,12 @@ export default function Navbar() {
     setUniversesOpen(false);
     setUserMenuOpen(false);
 
-    navigate(
-      `/universes/${universeId}/armies`
-    );
+    navigate(`/universes/${universeId}/armies`);
   };
 
+  /*
+   * Navigation vers le profil.
+   */
   const goToProfile = () => {
     setUserMenuOpen(false);
     setUniversesOpen(false);
@@ -239,6 +225,9 @@ export default function Navbar() {
     navigate("/profil");
   };
 
+  /*
+   * Navigation vers l'administration.
+   */
   const goToAdmin = () => {
     setUserMenuOpen(false);
     setUniversesOpen(false);
@@ -246,6 +235,9 @@ export default function Navbar() {
     navigate("/admin");
   };
 
+  /*
+   * Déconnexion.
+   */
   const logout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userId");
@@ -261,23 +253,52 @@ export default function Navbar() {
     setUniversesOpen(false);
     setUserMenuOpen(false);
 
-    window.dispatchEvent(
-      new Event("authChanged")
-    );
+    window.dispatchEvent(new Event("authChanged"));
 
     navigate("/");
+  };
+
+  /*
+   * Retour à l'accueil.
+   */
+  const goToHome = () => {
+    setUniversesOpen(false);
+    setUserMenuOpen(false);
+
+    navigate("/");
+  };
+
+  /*
+   * Affichage de l'avatar ou de l'initiale.
+   */
+  const renderAvatar = (className, textClassName) => {
+    if (avatarUrl && !avatarError) {
+      return (
+        <img
+          key={avatarUrl}
+          src={avatarUrl}
+          alt={`Avatar de ${username}`}
+          onError={() => setAvatarError(true)}
+          className={className}
+        />
+      );
+    }
+
+    return (
+      <span className={textClassName}>
+        {username.charAt(0).toUpperCase()}
+      </span>
+    );
   };
 
   return (
     <nav className="sticky top-0 z-40 border-b border-[#3d3d33] bg-[#0a0a0b]/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-5 md:flex-row md:py-6">
+
+        {/* Logo */}
         <button
           type="button"
-          onClick={() => {
-            setUniversesOpen(false);
-            setUserMenuOpen(false);
-            navigate("/");
-          }}
+          onClick={goToHome}
           className="cursor-pointer space-y-1 text-center md:text-left"
         >
           <p className="font-sans text-[10px] uppercase tracking-[0.3em] text-[#a8a892]">
@@ -300,7 +321,10 @@ export default function Navbar() {
           </p>
         </button>
 
+        {/* Navigation */}
         <div className="flex items-center gap-4">
+
+          {/* Menu des univers */}
           {username && (
             <div
               ref={universesMenuRef}
@@ -311,11 +335,7 @@ export default function Navbar() {
                 aria-haspopup="menu"
                 aria-expanded={universesOpen}
                 onClick={() => {
-                  setUniversesOpen(
-                    (currentValue) =>
-                      !currentValue
-                  );
-
+                  setUniversesOpen((currentValue) => !currentValue);
                   setUserMenuOpen(false);
                 }}
                 className="h-12 cursor-pointer rounded-md border border-[#c5a059]/50 bg-[#0a0a0b] px-5 py-2 font-sans text-xs uppercase tracking-widest text-[#c5a059] transition-all duration-300 hover:border-[#c5a059] hover:bg-[#151516] hover:text-[#f5f0df]"
@@ -333,34 +353,31 @@ export default function Navbar() {
                       Chargement des univers...
                     </p>
                   ) : universes.length > 0 ? (
-                    universes.map(
-                      (universe) => {
-                        const universeId =
-                          universe.universeId ??
-                          universe.id;
+                    universes.map((universe) => {
+                      const universeId =
+                        universe.universeId ?? universe.id;
 
-                        const universeName =
-                          universe.universeName ??
-                          universe.name ??
-                          "Univers sans nom";
+                      const universeName =
+                        universe.universeName ??
+                        universe.name ??
+                        "Univers sans nom";
 
-                        return (
-                          <button
-                            key={universeId}
-                            type="button"
-                            role="menuitem"
-                            onClick={() =>
-                              goToUniverse(
-                                universeId
-                              )
-                            }
-                            className="block w-full cursor-pointer px-4 py-3 text-left font-sans text-xs uppercase tracking-widest text-[#c5a059] transition hover:bg-[#141416] hover:text-[#f5f0df]"
-                          >
-                            {universeName}
-                          </button>
-                        );
+                      if (!universeId) {
+                        return null;
                       }
-                    )
+
+                      return (
+                        <button
+                          key={universeId}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => goToUniverse(universeId)}
+                          className="block w-full cursor-pointer px-4 py-3 text-left font-sans text-xs uppercase tracking-widest text-[#c5a059] transition hover:bg-[#141416] hover:text-[#f5f0df]"
+                        >
+                          {universeName}
+                        </button>
+                      );
+                    })
                   ) : (
                     <p className="px-4 py-3 text-xs text-[#666]">
                       Aucun univers disponible.
@@ -371,6 +388,7 @@ export default function Navbar() {
             </div>
           )}
 
+          {/* Menu utilisateur */}
           {username ? (
             <div
               ref={userMenuRef}
@@ -381,33 +399,15 @@ export default function Navbar() {
                 aria-haspopup="menu"
                 aria-expanded={userMenuOpen}
                 onClick={() => {
-                  setUserMenuOpen(
-                    (currentValue) =>
-                      !currentValue
-                  );
-
+                  setUserMenuOpen((currentValue) => !currentValue);
                   setUniversesOpen(false);
                 }}
                 className="flex cursor-pointer items-center gap-3 rounded-md border border-[#c5a059]/50 bg-[#0a0a0b] px-3 py-2 font-sans text-xs uppercase tracking-widest text-[#c5a059] transition-all duration-300 hover:border-[#c5a059] hover:bg-[#151516] hover:text-[#f5f0df]"
               >
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#c5a059]/50 bg-[#141416]">
-                  {avatarUrl &&
-                  !avatarError ? (
-                    <img
-                      key={avatarUrl}
-                      src={avatarUrl}
-                      alt={`Avatar de ${username}`}
-                      onError={() =>
-                        setAvatarError(true)
-                      }
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="font-serif text-sm text-[#c5a059]">
-                      {username
-                        .charAt(0)
-                        .toUpperCase()}
-                    </span>
+                  {renderAvatar(
+                    "h-full w-full object-cover",
+                    "font-serif text-sm text-[#c5a059]"
                   )}
                 </div>
 
@@ -421,25 +421,12 @@ export default function Navbar() {
                   role="menu"
                   className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-md border border-[#2a2a2a] bg-[#0a0a0b] shadow-xl"
                 >
+                  {/* Informations utilisateur */}
                   <div className="flex items-center gap-3 border-b border-[#2a2a2a] px-4 py-3">
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#c5a059]/50 bg-[#141416]">
-                      {avatarUrl &&
-                      !avatarError ? (
-                        <img
-                          key={`menu-${avatarUrl}`}
-                          src={avatarUrl}
-                          alt={`Avatar de ${username}`}
-                          onError={() =>
-                            setAvatarError(true)
-                          }
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span className="font-serif text-base text-[#c5a059]">
-                          {username
-                            .charAt(0)
-                            .toUpperCase()}
-                        </span>
+                      {renderAvatar(
+                        "h-full w-full object-cover",
+                        "font-serif text-base text-[#c5a059]"
                       )}
                     </div>
 
@@ -448,6 +435,7 @@ export default function Navbar() {
                     </span>
                   </div>
 
+                  {/* Profil */}
                   <button
                     type="button"
                     role="menuitem"
@@ -457,6 +445,7 @@ export default function Navbar() {
                     Profil
                   </button>
 
+                  {/* Administration */}
                   <button
                     type="button"
                     role="menuitem"
@@ -466,6 +455,7 @@ export default function Navbar() {
                     Admin
                   </button>
 
+                  {/* Déconnexion */}
                   <button
                     type="button"
                     role="menuitem"
@@ -478,11 +468,10 @@ export default function Navbar() {
               )}
             </div>
           ) : (
+            /* Connexion */
             <button
               type="button"
-              onClick={() =>
-                navigate("/login")
-              }
+              onClick={() => navigate("/login")}
               className="cursor-pointer rounded-md border border-[#c5a059]/50 px-5 py-2 font-sans text-xs uppercase tracking-widest text-[#c5a059] transition-all duration-300 hover:border-[#c5a059] hover:bg-[#c5a059]/10 hover:text-[#f5f0df]"
             >
               Connexion

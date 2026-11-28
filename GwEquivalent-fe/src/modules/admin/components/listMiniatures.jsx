@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import UpdateMiniature from "./updateMiniature";
 import CreateMiniature from "./addMiniatures";
-import { API_URL } from "../../../config/api";
+import { apiFetch } from "../../../config/apiFetch";
 
 export default function ListMiniatures({ selectedArmy, onMiniaturesChanged }) {
   const [miniatures, setMiniatures] = useState([]);
@@ -25,9 +25,7 @@ export default function ListMiniatures({ selectedArmy, onMiniaturesChanged }) {
       setIsLoading(true);
       setError("");
 
-      const response = await fetch(
-        `${API_URL}/api/Miniatures/${armyId}`
-      );
+      const response = await apiFetch(`/api/Miniatures/${armyId}`);
 
       if (!response.ok) {
         throw new Error("Erreur lors du chargement des figurines");
@@ -91,8 +89,8 @@ export default function ListMiniatures({ selectedArmy, onMiniaturesChanged }) {
     }
 
     try {
-      const response = await fetch(
-        `${API_URL}/api/Miniatures/${miniatureId}`,
+      const response = await apiFetch(
+        `/api/Miniatures/${miniatureId}`,
         {
           method: "DELETE",
         }
