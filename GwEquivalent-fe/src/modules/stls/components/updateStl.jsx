@@ -1,7 +1,6 @@
-
 import { useEffect, useState } from "react";
 import { API_URL } from "../../../config/api";
-import apiFetch from "../../../config/apiFetch";
+import { apiFetch } from "../../../config/apiFetch";
 
 export default function UpdateStl({
   stl,
@@ -19,14 +18,15 @@ export default function UpdateStl({
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(
     stl?.imagePath
-      ? `${API_URL}${stl.imagePath}`
+      ? stl.imagePath.startsWith("http")
+        ? stl.imagePath
+        : `${API_URL}${stl.imagePath}`
       : null
   );
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
 
-  // Nettoyage des URL de prévisualisation créées localement
   useEffect(() => {
     return () => {
       if (imagePreview?.startsWith("blob:")) {
@@ -43,7 +43,11 @@ export default function UpdateStl({
     if (!file) {
       setImageFile(null);
       setImagePreview(
-        stl?.imagePath ? `${API_URL}${stl.imagePath}` : null
+        stl?.imagePath
+          ? stl.imagePath.startsWith("http")
+            ? stl.imagePath
+            : `${API_URL}${stl.imagePath}`
+          : null
       );
       return;
     }
@@ -126,15 +130,17 @@ export default function UpdateStl({
           const data = await response.json();
           message = data.message || data.title || message;
         } else {
-          const text = await response.text();
-          if (text) message = text;
+          const responseText = await response.text();
+
+          if (responseText) {
+            message = responseText;
+          }
         }
 
         throw new Error(message);
       }
 
       const contentType = response.headers.get("content-type");
-
       let updatedStl = null;
 
       if (contentType?.includes("application/json")) {
