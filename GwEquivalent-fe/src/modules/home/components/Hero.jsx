@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../../../config/api";
+import { apiFetch } from "../../../config/apiFetch";
 
 
 export default function Hero() {
@@ -12,9 +13,14 @@ export default function Hero() {
   useEffect(() => {
     async function loadUniverses() {
       try {
-        const response = await fetch(`${API_URL}/api/Universes`);
-        const data = await response.json();
+        const response = await apiFetch("/api/Universes");
 
+        if (!response.ok) {
+          setUniverses([]);
+          return;
+        }
+
+        const data = await response.json();
         setUniverses(data);
       } catch (error) {
         console.error("Erreur lors du chargement des univers :", error);
