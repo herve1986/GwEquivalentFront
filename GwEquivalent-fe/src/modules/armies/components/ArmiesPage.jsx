@@ -18,6 +18,7 @@ export default function ArmyPage() {
   useEffect(() => {
     const controller = new AbortController();
 
+    
     async function loadData() {
       try {
         setLoading(true);
