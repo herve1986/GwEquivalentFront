@@ -1,9 +1,8 @@
-
 import { useParams, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { factionLabels } from "../../../constants/enums";
 import { API_URL } from "../../../config/api";
-import apiFetch from "../../../config/apiFetch";
+import { apiFetch } from "../../../config/apiFetch";
 
 export default function ArmyPage() {
   const navigate = useNavigate();
