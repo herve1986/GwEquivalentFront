@@ -3,7 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import AddStl from "./addStl";
 import UpdateStl from "./updateStl";
 import { API_URL } from "../../../config/api";
-import apiFetch from "../../../config/apiFetch";
+import { apiFetch } from "../../../config/apiFetch";
 
 export default function MiniaturesPage() {
   const [loading, setLoading] = useState(true);
